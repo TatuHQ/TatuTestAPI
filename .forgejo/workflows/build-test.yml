@@ -21,15 +21,18 @@ concurrency:
 permissions:
   contents: read
 
+# Shared compile cache: the runner mounts /sccache and the cargo registry into
+# every job container, so a repeated run reuses compiled crates.
+env:
+  RUSTC_WRAPPER: sccache
+  SCCACHE_DIR: /sccache
+
 jobs:
   rustdoc:
     name: Check rustdoc
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Public resolvers bypass the runner's occasionally-flaky DNS, which has
       # been observed failing lookups for both static.rust-lang.org and
       # static.crates.io. The cargo volumes cache crate downloads (issue #123);
@@ -67,9 +70,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -104,9 +104,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -136,9 +133,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -170,9 +164,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry

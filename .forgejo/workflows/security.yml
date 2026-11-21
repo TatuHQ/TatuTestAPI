@@ -24,14 +24,17 @@ permissions:
   contents: read
   actions: write
 
+# Shared compile cache: the runner mounts /sccache and the cargo registry into
+# every job container, so a repeated run reuses compiled crates.
+env:
+  RUSTC_WRAPPER: sccache
+  SCCACHE_DIR: /sccache
+
 jobs:
   audit:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Shares the cached crates.io downloads with the other container jobs so
       # `cargo install cargo-audit` does not have to fetch them again; see the
       # note in the build-and-test job in ci.yml and issue #123.
@@ -99,9 +102,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       # Shares the cached crates.io downloads with the other container jobs so
       # `cargo install cargo-cyclonedx` and the dependency resolution behind
       # `cargo cyclonedx` do not have to fetch them again; see the note in the
@@ -186,9 +186,6 @@ jobs:
     timeout-minutes: 45
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
@@ -234,9 +231,6 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     container:
       image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
-    env:
-      RUSTC_WRAPPER: sccache
-      SCCACHE_DIR: /sccache
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
