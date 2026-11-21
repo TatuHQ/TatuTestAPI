@@ -30,6 +30,7 @@ jobs:
           set -eu
           docker build --file Dockerfile \
             --build-arg "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" \
+            --build-arg "CACHE_BUSTER=${GITHUB_SHA}" \
             --tag "$IMAGE:${GITHUB_REF_NAME}" \
             --tag "$IMAGE:build-${GITHUB_RUN_NUMBER}" \
             .

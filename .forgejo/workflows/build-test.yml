@@ -215,7 +215,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the runtime image under test
-        run: docker build --file Dockerfile --tag "tatu-smoke:${GITHUB_SHA}" .
+        run: docker build --file Dockerfile --build-arg "CACHE_BUSTER=${GITHUB_SHA}" --tag "tatu-smoke:${GITHUB_SHA}" .
       # The job runs in a container here: its localhost is not the Docker
       # host, so the published smoke port is reached through the job network's
       # gateway.
@@ -309,6 +309,7 @@ jobs:
           set -eu
           docker build --file Dockerfile \
             --build-arg "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" \
+            --build-arg "CACHE_BUSTER=${GITHUB_SHA}" \
             --tag "$IMAGE:latest" \
             --tag "$IMAGE:sha-$(git rev-parse --short=7 HEAD)" \
             .
