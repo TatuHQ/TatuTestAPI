@@ -201,6 +201,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the runtime image under test
         run: docker build --pull --file Dockerfile --tag "tatu-smoke:${GITHUB_SHA}" .
+      # The job runs in a container here: its localhost is not the Docker
+      # host, so the published smoke port is reached through the job network's
+      # gateway.
+      - name: Resolve the Docker host gateway
+        run: |
+          NET="$(docker inspect "$(cat /etc/hostname)" --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}')"
+          GW="$(docker network inspect "$NET" --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')"
+          test -n "$GW"
+          echo "TT_HOST=$GW" >> "$GITHUB_ENV"
+
       - name: Boot it against an empty volume, like a first deployment
         run: |
           docker volume create tatu-smoke-${{ github.run_id }}
@@ -219,7 +229,7 @@ jobs:
         run: |
           ready=""
           for _ in $(seq 1 60); do
-            if curl -fsS http://localhost:3009/health >/dev/null 2>&1; then ready=yes; break; fi
+            if curl -fsS http://$TT_HOST:3009/health >/dev/null 2>&1; then ready=yes; break; fi
             sleep 1
           done
           if [ -z "$ready" ]; then
@@ -249,9 +259,9 @@ jobs:
           SMOKE_USERNAME: smoke
           SMOKE_PASSWORD: container-smoke-bootstrap-password
         run: |
-          node scripts/seed.mjs http://localhost:3009
-          node scripts/validate-seed.mjs http://localhost:3009
-          bash scripts/smoke.sh http://localhost:3009
+          node scripts/seed.mjs http://$TT_HOST:3009
+          node scripts/validate-seed.mjs http://$TT_HOST:3009
+          bash scripts/smoke.sh http://$TT_HOST:3009
       - name: The compose file still loads as configuration
         run: |
           # Config-parse only: the values are placeholders for the required
