@@ -16,9 +16,12 @@ COPY benches ./benches
 COPY openapi.json swagger.html ./
 # Registry and target dir live in BuildKit cache mounts: a rebuild after a
 # source edit recompiles only the changed crates instead of the whole graph.
+# The target dir is a cache mount, which is never part of the resulting stage:
+# copy the binary out to a normal path for the runtime stage to pick up.
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/build/target,sharing=locked \
-    cargo build --release
+    cargo build --release \
+ && cp /build/target/release/tatu-test /build/tatu-test
 
 # The base image is pulled by digest rather than by tag so the cache key is the
 # published image instead of whatever happens to be cached locally.
@@ -42,7 +45,7 @@ RUN apt-get update \
     && mkdir -p /data \
     && chown tatu:tatu /data
 
-COPY --from=builder /build/target/release/tatu-test /usr/local/bin/tatu-test
+COPY --from=builder /build/tatu-test /usr/local/bin/tatu-test
 
 LABEL org.opencontainers.image.version="${BUILD_NUMBER}"
 
