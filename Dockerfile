@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1.7
+
 # Tag `rust:1.98.0-slim-trixie` resolved to its manifest-list digest, matching the
 # runtime stage below, so the audited image is the image this revision builds.
 FROM rust:1.98.0-slim-trixie@sha256:17d1ba895198f9934c6314ec5346a0d5115372f3243390c3d731e242f35c2f27 AS builder
@@ -12,7 +14,11 @@ COPY Cargo.toml Cargo.lock build.rs ./
 COPY src ./src
 COPY benches ./benches
 COPY openapi.json swagger.html ./
-RUN cargo build --release
+# Registry and target dir live in BuildKit cache mounts: a rebuild after a
+# source edit recompiles only the changed crates instead of the whole graph.
+RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
+    --mount=type=cache,target=/build/target,sharing=locked \
+    cargo build --release
 
 # The base image is pulled by digest rather than by tag so the cache key is the
 # published image instead of whatever happens to be cached locally.
