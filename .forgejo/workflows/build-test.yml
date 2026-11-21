@@ -41,6 +41,7 @@ jobs:
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
+        - forgejo-sccache:/sccache
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
@@ -75,6 +76,7 @@ jobs:
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
+        - forgejo-sccache:/sccache
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
@@ -109,6 +111,7 @@ jobs:
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
+        - forgejo-sccache:/sccache
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
@@ -138,6 +141,7 @@ jobs:
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
+        - forgejo-sccache:/sccache
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     env:
@@ -167,6 +171,7 @@ jobs:
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
+        - forgejo-sccache:/sccache
         - tatutestapi-cargo-git:/usr/local/cargo/git
         # The nightly installs into the same rustup volume every other job
         # caches, so the download is paid once per fleet.
