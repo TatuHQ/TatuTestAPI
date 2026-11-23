@@ -1,10 +1,10 @@
 # Storage Backends
 
-Issue: [#186](https://github.com/TatuHQ/TatuTestAPI/issues/186), child of epic
-[#167](https://github.com/TatuHQ/TatuTestAPI/issues/167). The decision this document
+Issue: [#186](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/186), child of epic
+[#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167). The decision this document
 records and explains is
 [`docs/architecture/adr-object-storage.md`](adr-object-storage.md)
-(issue [#181](https://github.com/TatuHQ/TatuTestAPI/issues/181), **Accepted**).
+(issue [#181](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/181), **Accepted**).
 
 This is a reference page: it states which storage backend the service has and what that choice
 implies for backups, scaling, and rollback. It adds no route, no field, and no stored-document
@@ -17,7 +17,7 @@ bug.
 `TATU_DATA_DIR`, atomic same-directory rename, and a process-exclusive advisory lock file. Nothing
 else is implemented, and nothing else is planned.
 
-That is a decision, not an accident of scheduling. Epic [#167](https://github.com/TatuHQ/TatuTestAPI/issues/167)
+That is a decision, not an accident of scheduling. Epic [#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167)
 proposed an S3-compatible object store as an alternative backend and was **declined** by the ADR
 above. The question the epic asked — "may a deployment keep its data in object storage?" — has been
 answered **no**, on the grounds that the properties object storage cannot provide (atomic
@@ -161,8 +161,8 @@ Three rules bind that permission, and none of them are optional:
 Documenting a procedure nothing implements would be a guarantee the project cannot back. The
 concrete recipe — which copy mechanism to use, how to keep it consistent, and the restore drill that
 proves an archive is usable — is tracked as its own task, issue
-[#246](https://github.com/TatuHQ/TatuTestAPI/issues/246), a child of epic
-[#167](https://github.com/TatuHQ/TatuTestAPI/issues/167), so it can be written and
+[#246](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/246), a child of epic
+[#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167), so it can be written and
 verified against a real implementation rather than asserted in advance. Until that lands, the
 supported and verified way to move a copy off the host is the directory-copy procedure in
 [Backup and restore](../wiki/operations-and-troubleshooting.md), which needs no extra tooling and no
@@ -195,9 +195,9 @@ while coding, which is precisely why the epic was blocked on the decision rather
 
 - [ADR: Object Storage versus the File-Based Invariant](adr-object-storage.md) — the decision of
   record, its Options A–D, and the exact relaxations a reversal would require
-- [Epic #167 — Add an object-storage (S3) backend for the data volume](https://github.com/TatuHQ/TatuTestAPI/issues/167)
-- [Issue #186 — this document](https://github.com/TatuHQ/TatuTestAPI/issues/186)
-- [Issue #246 — the off-box mirror/backup runbook](https://github.com/TatuHQ/TatuTestAPI/issues/246)
+- [Epic #167 — Add an object-storage (S3) backend for the data volume](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167)
+- [Issue #186 — this document](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/186)
+- [Issue #246 — the off-box mirror/backup runbook](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/246)
   — the spin-out task for the recipe this page deliberately does not publish
 - [`AGENTS.md`](../../AGENTS.md) — Core Project Philosophy, Docker & Deployment, Storage Security
 - [`README.md`](../../README.md) — Storage concept, Scaling

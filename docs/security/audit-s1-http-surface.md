@@ -2,7 +2,7 @@
 
 *Every route in the served contract: authentication and authorization (authn/authz), object-level authorization and IDOR, identifier validation and path traversal, request-body and upload abuse, error-envelope and header disclosure, session and token lifecycle.*
 
-This is the S1 checkpoint of the security audit epic [#166](https://github.com/TatuHQ/TatuTestAPI/issues/166), tracked by its own ticket [#176](https://github.com/TatuHQ/TatuTestAPI/issues/176). It is the first of four surface reports — S1 *HTTP surface*, S2 *storage and filesystem* ([#177](https://github.com/TatuHQ/TatuTestAPI/issues/177)), S3 *container and deployment* ([#178](https://github.com/TatuHQ/TatuTestAPI/issues/178)), S4 *dependencies and supply chain* ([#179](https://github.com/TatuHQ/TatuTestAPI/issues/179)). It carries findings only; nothing here is fixed.
+This is the S1 checkpoint of the security audit epic [#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166), tracked by its own ticket [#176](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/176). It is the first of four surface reports — S1 *HTTP surface*, S2 *storage and filesystem* ([#177](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/177)), S3 *container and deployment* ([#178](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/178)), S4 *dependencies and supply chain* ([#179](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/179)). It carries findings only; nothing here is fixed.
 
 > **Status of this file: the finished S1 report.**
 
@@ -41,7 +41,7 @@ All three run with a read-only root filesystem, a `tmpfs` `/tmp`, `no-new-privil
 
 ## 2. Throwaway target (step 2)
 
-The target is a throwaway installation of the pinned revision, seeded by [`scripts/seed.mjs`](../../scripts/seed.mjs) (issue [#193](https://github.com/TatuHQ/TatuTestAPI/issues/193)), which builds the fixture projects, documents, folders, and attachments **through the HTTP API only**. The one documented exception is the auth accounts and grants of spec § 5, written by the binary's `seed-auth` subcommand via `TATU_SEED_AUTH_CMD` (for example `target/release/tatu-test seed-auth`).
+The target is a throwaway installation of the pinned revision, seeded by [`scripts/seed.mjs`](../../scripts/seed.mjs) (issue [#193](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/193)), which builds the fixture projects, documents, folders, and attachments **through the HTTP API only**. The one documented exception is the auth accounts and grants of spec § 5, written by the binary's `seed-auth` subcommand via `TATU_SEED_AUTH_CMD` (for example `target/release/tatu-test seed-auth`).
 
 Provisioning (verbatim):
 

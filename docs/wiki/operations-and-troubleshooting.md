@@ -208,8 +208,8 @@ directory and mounting that, exactly as the steps above do.
 The supported and verified way to move a copy off the host today is to produce the archive above and
 move *the archive*. The concrete recipe — which copy mechanism, how to keep it consistent, and the
 restore drill — is tracked as issue
-[#246](https://github.com/TatuHQ/TatuTestAPI/issues/246) under epic
-[#167](https://github.com/TatuHQ/TatuTestAPI/issues/167). The decision, the declined
+[#246](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/246) under epic
+[#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167). The decision, the declined
 backend, and the terms of the mirror permission are in
 [Storage backends](../architecture/storage-backends.md) and
 [the ADR](../architecture/adr-object-storage.md).
@@ -223,7 +223,7 @@ match the tag you rolled back to before any traffic returns (#418). Record what 
 you change anything:
 
 ```sh
-IMAGE="ghcr.io/tatuhq/tatutestapi"
+IMAGE="192.168.2.252:3000/tatuhq/tatutestapi"
 PREVIOUS="$IMAGE:build-4700"    # the tag currently deployed, or a vMAJOR.MINOR.PATCH release
 CANDIDATE="$IMAGE:build-4711"   # the tag under test
 ```
@@ -376,7 +376,7 @@ Every push to `main` publishes `build-<GitHub run number>`; a SemVer release add
 exist by design. Ask the registry rather than the UI:
 
 ```sh
-docker manifest inspect ghcr.io/tatuhq/tatutestapi:build-4711 > /dev/null && echo present
+docker manifest inspect 192.168.2.252:3000/tatuhq/tatutestapi:build-4711 > /dev/null && echo present
 ```
 
 If the workflow ran but the image is missing, read its log: the publish step logs in to GHCR with
@@ -395,7 +395,7 @@ container does not re-download every crate).
 ### A page in this wiki contradicts the running service
 
 That is a documentation defect, not a configuration problem — please
-[open an issue](https://github.com/TatuHQ/TatuTestAPI/issues). Every page names the
+[open an issue](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues). Every page names the
 engineering records it derives from, and `openapi.json` is normative for the HTTP contract:
 
 ```sh

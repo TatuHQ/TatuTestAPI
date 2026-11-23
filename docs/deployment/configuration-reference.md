@@ -1,6 +1,6 @@
 # Configuration Reference (Issue #190)
 
-Issue: [#190](https://github.com/TatuHQ/TatuTestAPI/issues/190) — one table of every
+Issue: [#190](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/190) — one table of every
 setting: name, environment variable, configuration file key, default, and security sensitivity.
 
 This document is the single source of truth for precedence. The decision record is

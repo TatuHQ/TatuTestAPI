@@ -1,8 +1,8 @@
 # Configuration Model and Secrets Decision (Issue #187)
 
-Issue: [#187](https://github.com/TatuHQ/TatuTestAPI/issues/187) — decide the
+Issue: [#187](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/187) — decide the
 configuration model and how secrets are stored, before anything is implemented. Child of
-[#168](https://github.com/TatuHQ/TatuTestAPI/issues/168) (*Add a unified configuration
+[#168](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/168) (*Add a unified configuration
 file with encrypted secrets*). This document is the decision of record; implementation is tracked by
 the sibling children of #168, listed under [Tracking](#tracking).
 
@@ -261,19 +261,19 @@ the "before" baseline. What has changed since:
 
 | Ticket | What this decision fixes for it |
 | --- | --- |
-| [#188](https://github.com/TatuHQ/TatuTestAPI/issues/188) — schema and loader | Optional file; explicit path from the environment; strict schema with unknown keys refused; loaded once at startup into an immutable value; whole-file read validated by the same pure resolver shape `AuthConfig::from_lookup` already uses. |
-| [#189](https://github.com/TatuHQ/TatuTestAPI/issues/189) — encrypted secrets at rest | AEAD envelope with a key identifier; key from a read-only mounted file named by an environment variable; fail closed when a secret-bearing file has no usable key; no key stored beside the file; no plaintext fallback. |
-| [#190](https://github.com/TatuHQ/TatuTestAPI/issues/190) — precedence and validation | Environment > file > default, **per key**; the three-item env allow-list; per-key precedence tests plus a test per validation refusal; a test that no secret value appears in a startup error or a log line. |
-| [#191](https://github.com/TatuHQ/TatuTestAPI/issues/191) — reference and migration | The precedence table above verbatim, the rotation procedure, and an env-only → file migration path that requires no change to an existing deployment. |
+| [#188](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/188) — schema and loader | Optional file; explicit path from the environment; strict schema with unknown keys refused; loaded once at startup into an immutable value; whole-file read validated by the same pure resolver shape `AuthConfig::from_lookup` already uses. |
+| [#189](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/189) — encrypted secrets at rest | AEAD envelope with a key identifier; key from a read-only mounted file named by an environment variable; fail closed when a secret-bearing file has no usable key; no key stored beside the file; no plaintext fallback. |
+| [#190](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/190) — precedence and validation | Environment > file > default, **per key**; the three-item env allow-list; per-key precedence tests plus a test per validation refusal; a test that no secret value appears in a startup error or a log line. |
+| [#191](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/191) — reference and migration | The precedence table above verbatim, the rotation procedure, and an env-only → file migration path that requires no change to an existing deployment. |
 
 ## Tracking
 
-- Parent epic: [#168](https://github.com/TatuHQ/TatuTestAPI/issues/168).
-- This decision: [#187](https://github.com/TatuHQ/TatuTestAPI/issues/187).
-- Implementation children: [#188](https://github.com/TatuHQ/TatuTestAPI/issues/188),
-  [#189](https://github.com/TatuHQ/TatuTestAPI/issues/189),
-  [#190](https://github.com/TatuHQ/TatuTestAPI/issues/190),
-  [#191](https://github.com/TatuHQ/TatuTestAPI/issues/191).
+- Parent epic: [#168](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/168).
+- This decision: [#187](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/187).
+- Implementation children: [#188](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/188),
+  [#189](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/189),
+  [#190](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/190),
+  [#191](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/191).
 
 ## Upstream follow-up (not part of this ticket)
 
@@ -282,7 +282,7 @@ and `.env` files. This decision keeps that rule satisfiable by keeping the envir
 but the rule is narrower than the configuration model the epic is building. Widening it — for
 example to "environment variables, a mounted secret file, or an encrypted configuration file with an
 externally supplied key" — is a change to
-[TatuAgentRules](https://github.com/TatuHQ/TatuAgentRules), which is the single source
+[TatuAgentRules](http://192.168.2.252:3000/tatuhq/TatuAgentRules), which is the single source
 of truth for `AgentRules/`. **Do not edit `AgentRules/` in this repository.** The change is listed
 here so it is not lost, and it is not a prerequisite for the sibling tickets: nothing in this
 decision depends on it.

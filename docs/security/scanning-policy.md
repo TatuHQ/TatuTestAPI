@@ -209,7 +209,7 @@ trivy image tatu-test
 # policy the job uses. The reference is what `release.yml` builds from the
 # build step's `digest` output.
 trivy image --exit-code 1 --ignore-unfixed --severity CRITICAL,HIGH \
-  ghcr.io/tatuhq/tatutestapi@sha256:<digest>
+  192.168.2.252:3000/tatuhq/tatutestapi@sha256:<digest>
 
 # Clean up
 git reset --soft HEAD~1

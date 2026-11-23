@@ -1,12 +1,12 @@
 # Security Audit S3 — Container and deployment posture (Issue #178)
 
-Issue: [#178](https://github.com/TatuHQ/TatuTestAPI/issues/178). Parent epic:
-[#166](https://github.com/TatuHQ/TatuTestAPI/issues/166) — *Carry out security audit*.
+Issue: [#178](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/178). Parent epic:
+[#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166) — *Carry out security audit*.
 
 This report runs surface **S3** of [audit-scope.md](audit-scope.md): *"The image and its build, the
 Compose configuration and container hardening, secret delivery from outside the image, the volume as
 the only state, network exposure, and rollback to an immutable tag."* It carries findings only;
-nothing here is fixed. Remediation belongs to the tickets [#180](https://github.com/TatuHQ/TatuTestAPI/issues/180)
+nothing here is fixed. Remediation belongs to the tickets [#180](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/180)
 raises.
 
 - **Affected revision (the pinned target):** `bb0ed2353cf9c50978b533cd5adc44563d60c4a3`
@@ -285,8 +285,8 @@ is deliberate.
 ### F-178-2: Record an image id the documented Compose rollback can actually restore
 
 > **Resolved after the audited revision (note added post-audit; the finding text below describes
-> `bb0ed235` and nothing has been edited away).** The remediation is [#329](https://github.com/TatuHQ/TatuTestAPI/issues/329),
-> landed by PR [#350](https://github.com/TatuHQ/TatuTestAPI/pull/350): Step 0 of
+> `bb0ed235` and nothing has been edited away).** The remediation is [#329](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/329),
+> landed by PR [#350](http://192.168.2.252:3000/tatuhq/TatuTestAPI/pull/350): Step 0 of
 > `canary-validation-and-rollback.md` now records the running container's image id and pins it
 > under a rollback-only tag before any rebuild, and the Rollback section restores by re-tagging
 > that recorded id onto the mutable `tatu-test-api:local` name, recreating with
@@ -456,7 +456,7 @@ is deliberate.
   ```
 
 - **Observed:** `container-scan` builds `tatu-test` in its own job and scans **that** image;
-  `release.yml` performs a separate build and pushes it to `ghcr.io/tatuhq/tatutestapi`
+  `release.yml` performs a separate build and pushes it to `192.168.2.252:3000/tatuhq/tatutestapi`
   with no scan step between the build and the push. Nothing verifies that the published artifact is
   the scanned one, and the builder stage is tag-pinned (F-179-1), so "same revision, same content" is
   not established by anything in the workflows. No `provenance:`, `sbom:`, or `attestations:` is

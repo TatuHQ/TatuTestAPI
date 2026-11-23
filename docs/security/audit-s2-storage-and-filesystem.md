@@ -1,13 +1,13 @@
 # Security Audit S2 — Storage and filesystem invariants (Issue #177)
 
-Issue: [#177](https://github.com/TatuHQ/TatuTestAPI/issues/177). Parent epic:
-[#166](https://github.com/TatuHQ/TatuTestAPI/issues/166) — *Carry out security audit*.
+Issue: [#177](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/177). Parent epic:
+[#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166) — *Carry out security audit*.
 
 This report runs surface **S2** of [audit-scope.md](audit-scope.md): *"Path confinement and symlink
 handling, atomicity and durability of writes, the advisory lock, attachment and revision storage,
 file permissions on documents and on the authentication store, and the on-disk tree as an integrity
 boundary."* It carries findings only; nothing here is fixed. Remediation belongs to the tickets
-[#180](https://github.com/TatuHQ/TatuTestAPI/issues/180) raises.
+[#180](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/180) raises.
 
 > **Status of this file: the finished S2 report.** Every sub-task the design names in
 > [audit-design-176-178.md](audit-design-176-178.md) §"#177" §3 has run and has a result: the seven

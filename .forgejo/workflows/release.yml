@@ -23,7 +23,7 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build the release image
         run: |
@@ -80,7 +80,7 @@ jobs:
 
       - name: Publish the SBOM with the release
         continue-on-error: true
-        uses: actions/upload-artifact@v3 # v7.0.1
+        uses: http://192.168.2.252:3000/tatuhq/actions-upload-artifact@v3 # v7.0.1
         with:
           name: sbom-build-${{ github.run_number }}
           path: sbom.json

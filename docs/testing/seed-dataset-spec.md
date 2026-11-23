@@ -11,8 +11,8 @@ attachment in the target tree is produced by an HTTP call against the running
 API, so the generator exercises the same rules a client does and cannot drift
 into a shape the API would never write.
 
-- **Tracking issue:** [#192](https://github.com/TatuHQ/TatuTestAPI/issues/192)
-- **Parent epic:** [#169 — Create test data generation script](https://github.com/TatuHQ/TatuTestAPI/issues/169)
+- **Tracking issue:** [#192](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/192)
+- **Parent epic:** [#169 — Create test data generation script](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/169)
 - **Coverage matrix:** [below](#1-feature-coverage-matrix)
 - **Target tree:** [below](#2-target-tree-below-tatu_data_dir)
 - **Generating calls:** [below](#3-generating-api-calls)
