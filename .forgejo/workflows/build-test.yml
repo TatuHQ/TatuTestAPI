@@ -32,7 +32,7 @@ jobs:
     name: Check rustdoc
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Public resolvers bypass the runner's occasionally-flaky DNS, which has
       # been observed failing lookups for both static.rust-lang.org and
       # static.crates.io. The cargo volumes cache crate downloads (issue #123);
@@ -44,7 +44,7 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -69,7 +69,7 @@ jobs:
     name: Run tests
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -78,7 +78,7 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -103,7 +103,7 @@ jobs:
     name: Build release
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -112,7 +112,7 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -132,7 +132,7 @@ jobs:
     name: Check for unused dependencies
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -143,7 +143,7 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: "1.98.0"
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install cargo-machete
         run: cargo install cargo-machete --locked
       - name: Check for unused dependencies
@@ -163,7 +163,7 @@ jobs:
     name: Check fuzz targets
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
@@ -172,7 +172,7 @@ jobs:
         # caches, so the download is paid once per fleet.
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the pinned nightly
         # Date-pinned, not a floating `nightly`: the compile gate, the
         # scheduled exploration, and any local rerun must compile against
@@ -204,7 +204,7 @@ jobs:
       TATU_BOOTSTRAP_USERNAME: "smoke"
       TATU_BOOTSTRAP_PASSWORD: "container-smoke-bootstrap-password"
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the runtime image under test
         run: docker build --file Dockerfile --build-arg "CACHE_BUSTER=${GITHUB_SHA}" --tag "tatu-smoke:${GITHUB_SHA}" .
       # The job runs in a container here: its localhost is not the Docker
@@ -283,7 +283,7 @@ jobs:
 
   # Forgejo addition: the GitHub workflows only build the runtime image (smoke
   # test, scan) and publish on tags. On this instance the image is also
-  # published from main so `docker pull 192.168.2.252:3000/tatuhq/tatutestapi`
+  # published from main so `docker pull forge.ciurleo.com/tatuhq/tatutestapi`
   # always yields the last green main build.
   publish-image:
     name: Publish image
@@ -291,10 +291,10 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 45
     env:
-      REGISTRY: 192.168.2.252:3000
-      IMAGE: 192.168.2.252:3000/tatuhq/tatutestapi
+      REGISTRY: forge.ciurleo.com
+      IMAGE: forge.ciurleo.com/tatuhq/tatutestapi
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build image
         run: |
           set -eu
