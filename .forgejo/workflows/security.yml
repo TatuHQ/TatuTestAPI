@@ -57,7 +57,7 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install cargo-audit
         # Skipped once the tools volume holds the binary (first run pays it).
         run: |
@@ -71,7 +71,7 @@ jobs:
     container:
       image: 192.168.2.252:3000/tatuhq/ci-base:latest
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
       - name: Scan repository history for secrets
@@ -104,7 +104,7 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install cargo-cyclonedx
         run: |
           echo /cargo/bin >> "$GITHUB_PATH"
@@ -140,7 +140,7 @@ jobs:
           PY
       - name: Upload SBOM artifact
         continue-on-error: true
-        uses: http://192.168.2.252:3000/tatuhq/actions-upload-artifact@v3 # v7.0.1
+        uses: actions/upload-artifact@v3 # v7.0.1
         with:
           name: sbom
           path: sbom.json
@@ -176,7 +176,7 @@ jobs:
     env:
       CARGO_HOME: /cargo
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the pinned nightly and cargo-fuzz
         env:
           RUSTUP_TOOLCHAIN: nightly-2026-09-26
@@ -199,7 +199,7 @@ jobs:
       - name: Upload
         if: always()
         continue-on-error: true
-        uses: http://192.168.2.252:3000/tatuhq/actions-upload-artifact@v3 # v7.0.1
+        uses: actions/upload-artifact@v3 # v7.0.1
         with:
           name: fuzz-state-${{ github.run_number }}
           path: fuzz-state.tar.gz
@@ -225,7 +225,7 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install cargo-deny
         run: |
           echo /cargo/bin >> "$GITHUB_PATH"
