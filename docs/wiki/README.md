@@ -76,4 +76,4 @@ where this section and that record differ, the record is authoritative.
 
 If you find a page that contradicts `openapi.json`, the behaviour of the running service, or one of
 the engineering records above, that is a documentation defect — please
-[open an issue](https://github.com/TatuHQ/TatuTestAPI/issues).
+[open an issue](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues).

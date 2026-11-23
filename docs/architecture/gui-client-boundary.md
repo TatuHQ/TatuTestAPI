@@ -1,9 +1,9 @@
 # GUI Client Boundary and Generated-Client Strategy (Issue #99)
 
-Issue: [#99](https://github.com/TatuHQ/TatuTestAPI/issues/99) — define the GUI client boundary
+Issue: [#99](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/99) — define the GUI client boundary
 and a generated-client strategy driven by [`openapi.json`](../../openapi.json). Split from #16. This is a
 strategy/contract record: the GUI client itself lives in
-[TatuTestGUI](https://github.com/TatuHQ/TatuTestGUI), which is currently paused.
+[TatuTestGUI](http://192.168.2.252:3000/tatuhq/TatuTestGUI), which is currently paused.
 
 The API/GUI parity rule in [`AGENTS.md`](../../AGENTS.md) says every action can be performed through the GUI
 or directly over the API, and neither is secondary. Both call the *same* HTTP surface, so the GUI's client
@@ -116,27 +116,27 @@ at `b17b26a`) has since been closed; re-verified against the document on 2026-09
 
 | # | Gap (when written) | Affected | Resolution |
 | --- | --- | --- | --- |
-| G1 | No `operationId` on any operation (all 60) | all operations | **Closed.** All 68 operations carry a stable `operationId`. ([#145](https://github.com/TatuHQ/TatuTestAPI/issues/145)) |
-| G2 | No operation `tags` (all 60) and no document-level `tags` array | all operations | **Closed.** All 68 operations carry a resource-family tag and the document declares the tag set (`Service`, `Projects`, `TestSuites`, `TestCases`, `TestRuns`, `Milestones`, `Configurations`, `Reports`, `Auth`). ([#145](https://github.com/TatuHQ/TatuTestAPI/issues/145)) |
-| G3 | `requestBody` declared as a bare `{"type": "object"}` with no properties and no `required` | the write operations | **Closed.** Each write operation references a named request schema (`ProjectCreateRequest`, `ProjectUpdateRequest`, `TestRunCreateRequest`, `TestCaseUpdateRequest`, `MilestoneCreateRequest`, `TestConfigurationUpdateRequest`, `Duplicate*Request`, `CompositionRequest`, …), so a generated client constructs and type-checks bodies. The binary and multipart uploads remain body-less, which is correct. ([#140](https://github.com/TatuHQ/TatuTestAPI/issues/140)) |
-| G4 | Success responses with no `content` schema | 31 API operations | **Closed.** Every JSON success response carries a `content` schema (create and duplicate answer `{"message", "id"}`, update and delete answer `{"message"}`); the three operational endpoints (`/health`, `/openapi.json`, `/api-docs`) are deliberately non-JSON. ([#140](https://github.com/TatuHQ/TatuTestAPI/issues/140)) |
-| G5 | Five duplicate path items are `$ref`s into `#/components/x-duplicate*` extension objects | the five `/duplicate` routes | **Closed.** Every duplicate operation is an inline path item and no `x-` component objects remain. ([#145](https://github.com/TatuHQ/TatuTestAPI/issues/145)) |
-| G6 | `servers` is a single hard-coded `http://localhost:3000` with no variables | document | **Closed.** `servers` is `{scheme}://{host}:{port}` with a variable for each and documented defaults. ([#145](https://github.com/TatuHQ/TatuTestAPI/issues/145)) |
-| G7 | No `securitySchemes` and no `security` | document | **Closed.** `components.securitySchemes.bearerAuth` is an HTTP `bearer` scheme, the document carries a global `security: [{"bearerAuth": []}]` requirement, and the five caller-free operations carry `security: []`. ([#130](https://github.com/TatuHQ/TatuTestAPI/issues/130)) |
-| G8 | Error `code` is a plain `string` in one shared `Error` schema | every error response | **Closed.** `Error.error.code` is an enum of the published codes (`invalid_id`, `invalid_request`, `invalid_status`, `invalid_multipart`, `missing_file`, `not_found`, `conflict`, `storage_error`, plus the auth codes `missing_token`, `invalid_token`, `token_expired`, `invalid_credentials`, `invalid_refresh_token`, and `forbidden`). ([#140](https://github.com/TatuHQ/TatuTestAPI/issues/140)) |
+| G1 | No `operationId` on any operation (all 60) | all operations | **Closed.** All 68 operations carry a stable `operationId`. ([#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145)) |
+| G2 | No operation `tags` (all 60) and no document-level `tags` array | all operations | **Closed.** All 68 operations carry a resource-family tag and the document declares the tag set (`Service`, `Projects`, `TestSuites`, `TestCases`, `TestRuns`, `Milestones`, `Configurations`, `Reports`, `Auth`). ([#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145)) |
+| G3 | `requestBody` declared as a bare `{"type": "object"}` with no properties and no `required` | the write operations | **Closed.** Each write operation references a named request schema (`ProjectCreateRequest`, `ProjectUpdateRequest`, `TestRunCreateRequest`, `TestCaseUpdateRequest`, `MilestoneCreateRequest`, `TestConfigurationUpdateRequest`, `Duplicate*Request`, `CompositionRequest`, …), so a generated client constructs and type-checks bodies. The binary and multipart uploads remain body-less, which is correct. ([#140](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/140)) |
+| G4 | Success responses with no `content` schema | 31 API operations | **Closed.** Every JSON success response carries a `content` schema (create and duplicate answer `{"message", "id"}`, update and delete answer `{"message"}`); the three operational endpoints (`/health`, `/openapi.json`, `/api-docs`) are deliberately non-JSON. ([#140](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/140)) |
+| G5 | Five duplicate path items are `$ref`s into `#/components/x-duplicate*` extension objects | the five `/duplicate` routes | **Closed.** Every duplicate operation is an inline path item and no `x-` component objects remain. ([#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145)) |
+| G6 | `servers` is a single hard-coded `http://localhost:3000` with no variables | document | **Closed.** `servers` is `{scheme}://{host}:{port}` with a variable for each and documented defaults. ([#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145)) |
+| G7 | No `securitySchemes` and no `security` | document | **Closed.** `components.securitySchemes.bearerAuth` is an HTTP `bearer` scheme, the document carries a global `security: [{"bearerAuth": []}]` requirement, and the five caller-free operations carry `security: []`. ([#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130)) |
+| G8 | Error `code` is a plain `string` in one shared `Error` schema | every error response | **Closed.** `Error.error.code` is an enum of the published codes (`invalid_id`, `invalid_request`, `invalid_status`, `invalid_multipart`, `missing_file`, `not_found`, `conflict`, `storage_error`, plus the auth codes `missing_token`, `invalid_token`, `token_expired`, `invalid_credentials`, `invalid_refresh_token`, and `forbidden`). ([#140](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/140)) |
 
-Ticket [#81](https://github.com/TatuHQ/TatuTestAPI/issues/81) closed the renderability defect —
+Ticket [#81](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/81) closed the renderability defect —
 the `x-crud`/`x-resource` `$ref` shortcuts that made Swagger UI show no operations for projects, test suites,
 test runs, test cases, milestones, and configurations are gone, so each of those resources' CRUD operations is
 now an inline path item and no path-item `$ref`s remain. The schema-level residue #81 did not cover — the typed
-write bodies, success responses, and error codes — was closed by [#140](https://github.com/TatuHQ/TatuTestAPI/issues/140);
-the operation metadata was closed by [#145](https://github.com/TatuHQ/TatuTestAPI/issues/145); and
-the security scheme was published by [#130](https://github.com/TatuHQ/TatuTestAPI/issues/130). The
+write bodies, success responses, and error codes — was closed by [#140](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/140);
+the operation metadata was closed by [#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145); and
+the security scheme was published by [#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130). The
 gaps above are kept as the record of what generation needed and how each was resolved.
 
 The `docs/contracts/api-compatibility.md` "Client generation" section the issue also names is a protected file
 on the API (code) track, so that section and its pointer back to this document are deferred there; the
-deferral is recorded on [#99](https://github.com/TatuHQ/TatuTestAPI/issues/99).
+deferral is recorded on [#99](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/99).
 
 ## Non-goals
 
@@ -150,12 +150,12 @@ deferral is recorded on [#99](https://github.com/TatuHQ/TatuTestAPI/issues/99).
 All three original follow-ups have landed against `openapi.json`; the remaining work is on the GUI track.
 
 1. **Typed write bodies and success responses (G3, G4, G8).** Closed by
-   [#140](https://github.com/TatuHQ/TatuTestAPI/issues/140): the write operations name request
+   [#140](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/140): the write operations name request
    schemas, the success responses carry `content` schemas, and `Error.error.code` is a closed enum.
 2. **Operation metadata (G1, G2, G5, G6).** Closed by
-   [#145](https://github.com/TatuHQ/TatuTestAPI/issues/145): stable `operationId`s, resource-family
+   [#145](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/145): stable `operationId`s, resource-family
    `tags`, inline duplicate path items, and parameterized `servers`.
-3. **Authentication (G7).** Closed by [#130](https://github.com/TatuHQ/TatuTestAPI/issues/130):
+3. **Authentication (G7).** Closed by [#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130):
    `securitySchemes.bearerAuth` and a global `security` requirement are published, so a regenerated client
    carries credentials and the five caller-free operations stay unauthenticated.
 

@@ -2,13 +2,13 @@
 
 - **Status:** Accepted
 - **Date:** 2026-09-14
-- **Issue:** [#181](https://github.com/TatuHQ/TatuTestAPI/issues/181) (child of epic [#167](https://github.com/TatuHQ/TatuTestAPI/issues/167))
+- **Issue:** [#181](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/181) (child of epic [#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167))
 - **Deciders:** repository owner (ECiurleo)
 - **Supersedes:** nothing
 
 ## Context
 
-Epic [#167](https://github.com/TatuHQ/TatuTestAPI/issues/167) proposes that a deployment be
+Epic [#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167) proposes that a deployment be
 able to keep its data in an S3-compatible object store instead of a shared POSIX volume. That is a direct
 challenge to an invariant this repository states in several places, so the epic is blocked on a decision that
 must be recorded before any code is written. This document is that decision.
@@ -102,8 +102,8 @@ a POSIX filesystem with working advisory locks and atomic rename.
 
 Keep the invariant exactly as written; do not admit object storage. Record that the file-based deployment on
 a shared POSIX volume is the single supported persistence model, and close epic
-[#167](https://github.com/TatuHQ/TatuTestAPI/issues/167) and its children
-([#181](https://github.com/TatuHQ/TatuTestAPI/issues/181)…[#186](https://github.com/TatuHQ/TatuTestAPI/issues/186)).
+[#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167) and its children
+([#181](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/181)…[#186](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/186)).
 
 - **Atomic writes:** unchanged — full guarantee.
 - **Advisory locking:** unchanged — full guarantee.
@@ -209,13 +209,13 @@ Concretely:
    the API. The service never talks to it, so no application guarantee changes. Such a mirror is out of
    scope for this repository's code and, when documented, must state its consistency caveats (see Option B).
 
-4. **Epic [#167](https://github.com/TatuHQ/TatuTestAPI/issues/167) and its coding children are
+4. **Epic [#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167) and its coding children are
    cancelled** to match this decision, and the epic is closed as *declined by decision, not delivered*. The
-   child tasks [#182](https://github.com/TatuHQ/TatuTestAPI/issues/182),
-   [#183](https://github.com/TatuHQ/TatuTestAPI/issues/183),
-   [#184](https://github.com/TatuHQ/TatuTestAPI/issues/184),
-   [#185](https://github.com/TatuHQ/TatuTestAPI/issues/185) and
-   [#186](https://github.com/TatuHQ/TatuTestAPI/issues/186) are re-scoped as described in
+   child tasks [#182](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/182),
+   [#183](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/183),
+   [#184](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/184),
+   [#185](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/185) and
+   [#186](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/186) are re-scoped as described in
    *Downstream tasks*.
 
 ### Rationale
@@ -275,13 +275,13 @@ change rather than an exploratory rewrite.
 
 | Task | Original intent | Disposition under this decision |
 | --- | --- | --- |
-| [#181](https://github.com/TatuHQ/TatuTestAPI/issues/181) | This ADR | **Delivered** by this document |
-| [#182](https://github.com/TatuHQ/TatuTestAPI/issues/182) | Extract a backend-agnostic `Repository` boundary | **Cancelled** — not needed; `Repository` is already an internal seam and stays internal |
-| [#183](https://github.com/TatuHQ/TatuTestAPI/issues/183) | Implement the S3-backed `Repository` | **Cancelled** — declined by this decision |
-| [#184](https://github.com/TatuHQ/TatuTestAPI/issues/184) | S3 configuration and credential wiring | **Cancelled** — no S3 backend exists to configure |
-| [#185](https://github.com/TatuHQ/TatuTestAPI/issues/185) | Conformance tests for the storage backends | **Cancelled** — no second backend |
-| [#186](https://github.com/TatuHQ/TatuTestAPI/issues/186) | Document the storage backends | **Re-scoped** — becomes, if pursued, documentation of the *mirror* option (Option B): what a mirror may be, how to produce one consistently, and how to restore from it. Optional and out of scope here. |
-| Epic [#167](https://github.com/TatuHQ/TatuTestAPI/issues/167) | Add an object-storage backend | **Closed as declined by decision** |
+| [#181](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/181) | This ADR | **Delivered** by this document |
+| [#182](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/182) | Extract a backend-agnostic `Repository` boundary | **Cancelled** — not needed; `Repository` is already an internal seam and stays internal |
+| [#183](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/183) | Implement the S3-backed `Repository` | **Cancelled** — declined by this decision |
+| [#184](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/184) | S3 configuration and credential wiring | **Cancelled** — no S3 backend exists to configure |
+| [#185](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/185) | Conformance tests for the storage backends | **Cancelled** — no second backend |
+| [#186](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/186) | Document the storage backends | **Re-scoped** — becomes, if pursued, documentation of the *mirror* option (Option B): what a mirror may be, how to produce one consistently, and how to restore from it. Optional and out of scope here. |
+| Epic [#167](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167) | Add an object-storage backend | **Closed as declined by decision** |
 
 ### Positive
 
@@ -307,8 +307,8 @@ backup/restore runbook before any code lands.
 
 ## References
 
-- [Epic #167 — Add an object-storage (S3) backend for the data volume](https://github.com/TatuHQ/TatuTestAPI/issues/167)
-- [Issue #181 — this ADR](https://github.com/TatuHQ/TatuTestAPI/issues/181)
+- [Epic #167 — Add an object-storage (S3) backend for the data volume](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/167)
+- [Issue #181 — this ADR](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/181)
 - [`AGENTS.md`](../../AGENTS.md) — Core Project Philosophy, Docker & Deployment, Storage Security
 - [`README.md`](../../README.md) — Storage concept, Scaling
 - [`docs/deployment/deployment-guide.md`](../deployment/deployment-guide.md) — scaling and rollback

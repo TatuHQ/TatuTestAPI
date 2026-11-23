@@ -1,18 +1,18 @@
 # Authentication Decision (Issue #107)
 
-Issue: [#107](https://github.com/TatuHQ/TatuTestAPI/issues/107) — make and document the
-authentication decision. Split from [#14](https://github.com/TatuHQ/TatuTestAPI/issues/14)
+Issue: [#107](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/107) — make and document the
+authentication decision. Split from [#14](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/14)
 (operational hardening). This document is the decision of record; implementation is tracked separately.
 
 ## Decision
 
 **The approach is fixed, and it is now implemented.** This issue (#107) chose the approach and wrote no
-code; the implementation landed separately under [#130](https://github.com/TatuHQ/TatuTestAPI/issues/130),
+code; the implementation landed separately under [#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130),
 following the decisions below.
 
 | Aspect | Decision |
 | --- | --- |
-| Timing | **Implemented** in [#130](https://github.com/TatuHQ/TatuTestAPI/issues/130), gated by `TATU_AUTH_REQUIRED` (default `false`, so an existing deployment is unchanged until it opts in). |
+| Timing | **Implemented** in [#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130), gated by `TATU_AUTH_REQUIRED` (default `false`, so an existing deployment is unchanged until it opts in). |
 | Authorization model | **Project-scoped RBAC.** Permissions and access are granted **per project by role** (`viewer` < `editor` < `owner`), with a `systemAdmin` global bypass. The project is the authorization boundary; a role is scoped to a project, not global. |
 | Authentication mechanism | **Short-lived JWT access token plus a refresh token.** Stateless and database-free. |
 | Persistence | **No database.** Principals and their per-project grants live under `TATU_DATA_DIR/auth/` as JSON; the file-based deployment and its persistent volume remain the only state. |
@@ -61,7 +61,7 @@ by the access-token expiry window, with refresh handling carrying the revocation
 
 ## Tracking
 
-Implementation is tracked in **[#130 — Auth: implement authentication](https://github.com/TatuHQ/TatuTestAPI/issues/130)**,
+Implementation is tracked in **[#130 — Auth: implement authentication](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130)**,
 which carries this approach as its description, alongside the parent hardening ticket #14.
 
 Implementation landed on `feat/p2-130-auth`. What it publishes:
@@ -70,8 +70,8 @@ Implementation landed on `feat/p2-130-auth`. What it publishes:
   `bearerFormat` — as a global `security` requirement, and marks the operations that need no caller with
   `security: []`: `GET /health`, `GET /openapi.json`, `GET /api-docs`, `POST /auth/login` and
   `POST /auth/refresh` as published here, with `GET /ready` and `GET /diagnostics` added later by
-  [#104](https://github.com/TatuHQ/TatuTestAPI/issues/104) and `GET /metrics` added later by
-  [#102](https://github.com/TatuHQ/TatuTestAPI/issues/102).
+  [#104](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/104) and `GET /metrics` added later by
+  [#102](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/102).
 - Four session endpoints exist: `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, and
   `GET /auth/me`. Success answers `SessionResponse` (access token, refresh token, token type, and the access
   token's lifetime in seconds) or `MeResponse` (the caller's identity plus its per-project roles). Failure

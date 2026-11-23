@@ -8,8 +8,8 @@ Organisation-wide rules live in [`AgentRules/`](AgentRules/) and apply to every 
 Read them before making changes. This file records only what is specific to this repository.
 
 **`AgentRules/` is synced automatically from
-[TatuAgentRules](https://github.com/TatuHQ/TatuAgentRules), the single source of
-truth shared with [TatuTestGUI](https://github.com/TatuHQ/TatuTestGUI). Do not edit
+[TatuAgentRules](http://192.168.2.252:3000/tatuhq/TatuAgentRules), the single source of
+truth shared with [TatuTestGUI](http://192.168.2.252:3000/tatuhq/TatuTestGUI). Do not edit
 files under `AgentRules/` in this repository — submit changes against TatuAgentRules instead and
 they will arrive here as an automated pull request.**
 
@@ -28,7 +28,7 @@ they will arrive here as an automated pull request.**
 | Browser and end-to-end tests | [`AgentRules/test/ui.md`](AgentRules/test/ui.md) |
 | Principles, conflicts and exceptions | [`AgentRules/generic/principles.md`](AgentRules/generic/principles.md) |
 
-Related repository: [TatuTestGUI](https://github.com/TatuHQ/TatuTestGUI).
+Related repository: [TatuTestGUI](http://192.168.2.252:3000/tatuhq/TatuTestGUI).
 
 ---
 

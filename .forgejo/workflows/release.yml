@@ -1,0 +1,89 @@
+# Forgejo port of .github/workflows/release.yml.
+#
+# Same contract: a v*.*.* tag publishes the image under the tag name and under
+# build-<run number>, the published digest is vulnerability-gated, and the SBOM
+# is attached to the run. The mechanism differs where Forgejo has no
+# equivalent: plain docker build/push instead of buildx/metadata actions, the
+# `ci` bot token instead of `permissions: packages: write` (which Forgejo
+# ignores), and trivy run directly from the aquasec image against the local
+# daemon rather than through trivy-action.
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+env:
+  REGISTRY: forge.ciurleo.com
+  IMAGE: forge.ciurleo.com/tatuhq/tatutestapi
+
+jobs:
+  release:
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 60
+    container:
+      image: forge.ciurleo.com/tatuhq/ci-base:latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build the release image
+        run: |
+          set -eu
+          docker build --file Dockerfile \
+            --build-arg "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" \
+            --build-arg "CACHE_BUSTER=${GITHUB_SHA}" \
+            --tag "$IMAGE:${GITHUB_REF_NAME}" \
+            --tag "$IMAGE:build-${GITHUB_RUN_NUMBER}" \
+            .
+
+      - name: Scan the image before pushing it
+        run: |
+          set -eu
+          trivy image --image-src docker \
+            --format table --exit-code 1 --ignore-unfixed \
+            --severity CRITICAL,HIGH "$IMAGE:${GITHUB_REF_NAME}"
+
+      - name: Push the release image
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -eu
+          echo "$TOKEN" | docker login "$REGISTRY" -u ci --password-stdin
+          docker push "$IMAGE:${GITHUB_REF_NAME}"
+          docker push "$IMAGE:build-${GITHUB_RUN_NUMBER}"
+
+      - name: Generate the release SBOM
+        run: |
+          docker rm -f "sbom-${GITHUB_RUN_ID}" 2>/dev/null || true
+          docker run --rm --name "sbom-${GITHUB_RUN_ID}" -v "$PWD:/src" -w /src \
+            -v tatutestapi-cargo-registry:/usr/local/cargo/registry \
+            forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm \
+            bash -c 'cargo install cargo-cyclonedx --locked && cargo cyclonedx --format json --override-filename sbom'
+
+      - name: Prove the SBOM lists the crate's components
+        run: |
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import sys
+
+          sbom = pathlib.Path("sbom.json")
+          if not sbom.is_file() or sbom.stat().st_size == 0:
+              sys.exit("sbom.json is missing or empty")
+          document = json.loads(sbom.read_text(encoding="utf-8"))
+          if document.get("bomFormat") != "CycloneDX":
+              sys.exit("sbom.json is not a CycloneDX document")
+          components = document.get("components") or []
+          if not components:
+              sys.exit("sbom.json lists no components")
+          print(f"release SBOM: CycloneDX {document.get('specVersion')} with {len(components)} components")
+          PY
+
+      - name: Publish the SBOM with the release
+        continue-on-error: true
+        uses: actions/upload-artifact@v3 # v7.0.1
+        with:
+          name: sbom-build-${{ github.run_number }}
+          path: sbom.json
+          retention-days: 90

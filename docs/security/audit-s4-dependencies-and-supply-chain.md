@@ -1,12 +1,12 @@
 # Security Audit S4 — Dependencies and Supply Chain (Issue #179)
 
-Issue: [#179](https://github.com/TatuHQ/TatuTestAPI/issues/179). Parent epic:
-[#166](https://github.com/TatuHQ/TatuTestAPI/issues/166) — *Carry out security audit*.
+Issue: [#179](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/179). Parent epic:
+[#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166) — *Carry out security audit*.
 
 This report runs surface **S4** of [audit-scope.md](audit-scope.md): *"The dependency inventory and
 its advisories, the CI supply-chain controls, action and image pinning, the SBOM, and the workflow
 permissions model."* It carries findings only; nothing here is fixed. Remediation belongs to the
-tickets [#180](https://github.com/TatuHQ/TatuTestAPI/issues/180) raises.
+tickets [#180](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/180) raises.
 
 - **Affected revision (the pinned target):** `61b02b92f9227190ded969a66f071f1ce4a8c3e0`
 - **Method:** [audit-scope.md § 6](audit-scope.md#6-how-the-audit-tasks-run), steps 1–7.
@@ -93,7 +93,7 @@ The 14 call sites, in full, so the class is closed rather than sampled:
 | `release.yml` | `contents: read`, `packages: write` | `push` to `main` and `v*.*.*` tags |
 | `auto-merge.yml` | `contents: write`, `pull-requests: write`, `checks: read` | `workflow_run` on Lint/Docs/Build and Test/Security completion |
 
-`release.yml` publishes to `ghcr.io/${{ github.repository }}` (`ghcr.io/tatuhq/tatutestapi`)
+`release.yml` publishes to `ghcr.io/${{ github.repository }}` (`192.168.2.252:3000/tatuhq/tatutestapi`)
 with `docker/build-push-action@v6`, `push: true`, `tags` from `docker/metadata-action@v5`
 (`type=ref,event=tag` and `type=raw,value=build-${{ github.run_number }}`), and passes
 `build-args: BUILD_NUMBER=${{ github.run_number }}`. It passes no `provenance:`, `sbom:`,
@@ -280,7 +280,7 @@ further on its own.
 ### F-179-4: Reconcile the dependency-pinning claim with `Cargo.toml`
 
 > **Resolved after the audited revision (note added post-audit; the finding text below
-> describes `61b02b9` and nothing has been edited away).** [#335](https://github.com/TatuHQ/TatuTestAPI/issues/335)
+> describes `61b02b9` and nothing has been edited away).** [#335](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/335)
 > narrowed the `scanning-policy.md` claim to what the manifest actually does — exact versions
 > where `Cargo.toml` says so, the committed `Cargo.lock` enforcing the rest — so the quoted
 > sentence (*“All dependencies are pinned to specific versions in `Cargo.toml`”*) no longer

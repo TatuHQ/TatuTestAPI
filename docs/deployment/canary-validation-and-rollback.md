@@ -1,7 +1,7 @@
 # Shadow & Canary Validation and Rollback Runbook
 
-Issue: [#96](https://github.com/TatuHQ/TatuTestAPI/issues/96), split from
-[#16](https://github.com/TatuHQ/TatuTestAPI/issues/16). Phase 3 of the Rust migration
+Issue: [#96](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/96), split from
+[#16](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/16). Phase 3 of the Rust migration
 ([`docs/architecture/rust-service-core.md`](../architecture/rust-service-core.md)) calls for the
 service to be "shadow or canary validated with rollback to the current implementation". This runbook
 is that procedure, plus the scratch-CRUD smoke check that gates a promotion.
@@ -11,7 +11,7 @@ It is an operations document: it adds no route, no field and no stored-document 
 ## The deployment model this runbook assumes
 
 - **One image.** The release workflow (`.github/workflows/release.yml`) publishes
-  `ghcr.io/tatuhq/tatutestapi` for every push to `main` and every `v*.*.*` tag, tagged
+  `192.168.2.252:3000/tatuhq/tatutestapi` for every push to `main` and every `v*.*.*` tag, tagged
   with the immutable build tag `build-<run number>` and, for SemVer releases, `vMAJOR.MINOR.PATCH`
   (see *Release numbering* in `AGENTS.md`). Validation uses an existing immutable tag — a tag is
   never moved or reused.
@@ -49,7 +49,7 @@ live traffic, until Step 3.
 ## Step 0 — record what is currently serving, and snapshot if the release changes stored shape or layout
 
 ```sh
-IMAGE="ghcr.io/tatuhq/tatutestapi"
+IMAGE="192.168.2.252:3000/tatuhq/tatutestapi"
 PREVIOUS="$IMAGE:build-4700"        # or the current vMAJOR.MINOR.PATCH tag
 CANDIDATE="$IMAGE:build-4711"       # the build under test
 ```
@@ -72,7 +72,7 @@ does not hold the image — once the rebuild retags `tatu-test-api:local`, an im
 can be collected by the engine, and it is then unrecoverable from the local cache.
 
 If the candidate changes the shape, strictness or validation of any stored document — or **where**
-documents live, as the storage layout v3 change ([#215](https://github.com/TatuHQ/TatuTestAPI/issues/215))
+documents live, as the storage layout v3 change ([#215](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/215))
 did — snapshot the volume first. Documents are plain JSON and inspectable on the host, so a
 filesystem snapshot or an archive of the data directory is enough:
 
@@ -107,7 +107,7 @@ docker logs --follow --tail 20 tatu-api-canary
 # tatu.boot version=1.0.1 build=build-4711 toolchain="rustc 1.98.0 ..." data_dir=/data auth_required=true
 ```
 
-Since [#418](https://github.com/TatuHQ/TatuTestAPI/issues/418) the service opens by
+Since [#418](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/418) the service opens by
 identifying itself, from data compiled into the binary: `build=` is the CI run number the image was
 built with, and it **must** name the same build as `$CANDIDATE`'s tag — a container whose boot line
 disagrees with the tag it was pulled under means the registry or the node cache is serving a
@@ -116,7 +116,7 @@ CI the build reads `local`, which is exactly as informative for the docker hub o
 `auth_required` and `data_dir` confirm the runtime posture the canary is actually running with.
 
 A candidate that expects a newer storage layout may **refuse to start** against an older volume.
-Since layout v3 ([#215](https://github.com/TatuHQ/TatuTestAPI/issues/215)) the service
+Since layout v3 ([#215](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/215)) the service
 will not start when `test_runs/`, `milestones/` or `configurations/` hold `*.json` documents at the
 root of the data directory; it logs `legacy flat storage layout detected: …` and exits rather than
 serve a partial view of the data. That is a volume to convert, not a canary to debug: stop here and
@@ -282,7 +282,7 @@ it: no field moved and no model got stricter. No `formatVersion` bump is involve
 the marker answers "is this document from the future", not "is this document where I expect it".
 
 Rolling a build back across storage layout v3
-([#215](https://github.com/TatuHQ/TatuTestAPI/issues/215)) therefore loses exactly what
+([#215](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/215)) therefore loses exactly what
 the layout moved. The older build reads no root collections and finds nothing under the paths it
 knows: it answers `404` for runs, milestones and configurations, and `GET /milestones/{id}/progress`
 reports zeros because it skips the runs it cannot find. Projects, suites and cases are unaffected —

@@ -21,12 +21,18 @@ concurrency:
 permissions:
   contents: read
 
+# Shared compile cache: the runner mounts /sccache and the cargo registry into
+# every job container, so a repeated run reuses compiled crates.
+env:
+  RUSTC_WRAPPER: sccache
+  SCCACHE_DIR: /sccache
+
 jobs:
   rustdoc:
     name: Check rustdoc
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: rust:1.98.0-bookworm@sha256:82150a52ec202c1b14d7817e14516c392bb7f5cfebd88f1ed531cb37ebd39922
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Public resolvers bypass the runner's occasionally-flaky DNS, which has
       # been observed failing lookups for both static.rust-lang.org and
       # static.crates.io. The cargo volumes cache crate downloads (issue #123);
@@ -63,7 +69,7 @@ jobs:
     name: Run tests
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: rust:1.98.0-bookworm@sha256:82150a52ec202c1b14d7817e14516c392bb7f5cfebd88f1ed531cb37ebd39922
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -97,7 +103,7 @@ jobs:
     name: Build release
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: rust:1.98.0-bookworm@sha256:82150a52ec202c1b14d7817e14516c392bb7f5cfebd88f1ed531cb37ebd39922
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -126,7 +132,7 @@ jobs:
     name: Check for unused dependencies
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: rust:1.98.0-bookworm@sha256:82150a52ec202c1b14d7817e14516c392bb7f5cfebd88f1ed531cb37ebd39922
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs;
       # see the note in the rustdoc job above and issue #123.
       options: --dns 8.8.8.8 --dns 1.1.1.1
@@ -157,7 +163,7 @@ jobs:
     name: Check fuzz targets
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: rust:1.98.0-bookworm@sha256:82150a52ec202c1b14d7817e14516c392bb7f5cfebd88f1ed531cb37ebd39922
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
@@ -199,19 +205,18 @@ jobs:
       TATU_BOOTSTRAP_PASSWORD: "container-smoke-bootstrap-password"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the runtime image under test
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-        with:
-          context: .
-          file: Dockerfile
-          push: false
-          load: true
-          tags: tatu-smoke:${{ github.sha }}
-          # Same buildx cache scope the container-scan job warms: the image
-          # this job runs is the image the scanner just scanned.
-          cache-from: type=gha,scope=container-scan
-          cache-to: type=gha,mode=max,scope=container-scan
+        run: docker build --file Dockerfile --build-arg "CACHE_BUSTER=${GITHUB_SHA}" --tag "tatu-smoke:${GITHUB_SHA}" .
+      # The job runs in a container here: its localhost is not the Docker
+      # host, so the published smoke port is reached through the job network's
+      # gateway.
+      - name: Resolve the Docker host gateway
+        run: |
+          NET="$(docker inspect "$(cat /etc/hostname)" --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}')"
+          GW="$(docker network inspect "$NET" --format '{{range .IPAM.Config}}{{.Gateway}}{{end}}')"
+          test -n "$GW"
+          echo "TT_HOST=$GW" >> "$GITHUB_ENV"
+
       - name: Boot it against an empty volume, like a first deployment
         run: |
           docker volume create tatu-smoke-${{ github.run_id }}
@@ -230,7 +235,7 @@ jobs:
         run: |
           ready=""
           for _ in $(seq 1 60); do
-            if curl -fsS http://localhost:3009/health >/dev/null 2>&1; then ready=yes; break; fi
+            if curl -fsS http://$TT_HOST:3009/health >/dev/null 2>&1; then ready=yes; break; fi
             sleep 1
           done
           if [ -z "$ready" ]; then
@@ -260,9 +265,9 @@ jobs:
           SMOKE_USERNAME: smoke
           SMOKE_PASSWORD: container-smoke-bootstrap-password
         run: |
-          node scripts/seed.mjs http://localhost:3009
-          node scripts/validate-seed.mjs http://localhost:3009
-          bash scripts/smoke.sh http://localhost:3009
+          node scripts/seed.mjs http://$TT_HOST:3009
+          node scripts/validate-seed.mjs http://$TT_HOST:3009
+          bash scripts/smoke.sh http://$TT_HOST:3009
       - name: The compose file still loads as configuration
         run: |
           # Config-parse only: the values are placeholders for the required
@@ -275,3 +280,35 @@ jobs:
         run: |
           docker rm -f tatu-smoke-${{ github.run_id }} 2>/dev/null || true
           docker volume rm tatu-smoke-${{ github.run_id }} 2>/dev/null || true
+
+  # Forgejo addition: the GitHub workflows only build the runtime image (smoke
+  # test, scan) and publish on tags. On this instance the image is also
+  # published from main so `docker pull forge.ciurleo.com/tatuhq/tatutestapi`
+  # always yields the last green main build.
+  publish-image:
+    name: Publish image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64]
+    timeout-minutes: 45
+    env:
+      REGISTRY: forge.ciurleo.com
+      IMAGE: forge.ciurleo.com/tatuhq/tatutestapi
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build image
+        run: |
+          set -eu
+          docker build --file Dockerfile \
+            --build-arg "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" \
+            --build-arg "CACHE_BUSTER=${GITHUB_SHA}" \
+            --tag "$IMAGE:latest" \
+            --tag "$IMAGE:sha-$(git rev-parse --short=7 HEAD)" \
+            .
+      - name: Push image
+        env:
+          TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+        run: |
+          set -eu
+          echo "$TOKEN" | docker login "$REGISTRY" -u ci --password-stdin
+          docker push "$IMAGE:latest"
+          docker push "$IMAGE:sha-$(git rev-parse --short=7 HEAD)"

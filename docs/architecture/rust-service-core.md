@@ -108,5 +108,5 @@ used by `main.rs` and the tests.
 The service core is accepted once it has endpoint and file-format compatibility fixtures, passes the security and failure-mode suite, documents all deviations, demonstrates bounded resource behaviour, and can be deployed and rolled back using the existing volume-mount model.
 
 Outstanding against these criteria: compatibility fixtures, property/fuzz testing, and benchmarking.
-Authentication and authorization landed in [#130](https://github.com/TatuHQ/TatuTestAPI/issues/130),
+Authentication and authorization landed in [#130](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/130),
 enforced at the request-validation boundary this document describes.

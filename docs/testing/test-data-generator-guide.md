@@ -11,12 +11,12 @@ guide is the operator's and contributor's view of it. Where the two disagree, th
 and this guide is a bug.
 
 - **Generator:** [`scripts/seed.mjs`](../../scripts/seed.mjs) — issue
-  [#193](https://github.com/TatuHQ/TatuTestAPI/issues/193)
+  [#193](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/193)
 - **Teardown:** [`scripts/teardown.mjs`](../../scripts/teardown.mjs) — issue
-  [#194](https://github.com/TatuHQ/TatuTestAPI/issues/194)
+  [#194](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/194)
 - **Specification:** [seed-dataset-spec.md](seed-dataset-spec.md) — issue
-  [#192](https://github.com/TatuHQ/TatuTestAPI/issues/192)
-- **Parent epic:** [#169](https://github.com/TatuHQ/TatuTestAPI/issues/169)
+  [#192](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/192)
+- **Parent epic:** [#169](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/169)
 
 ## 1. What the generator produces
 
@@ -325,7 +325,7 @@ copy there.
 
 The assertions of specification §3 step 12 live in
 [`scripts/validate-seed.mjs`](../../scripts/validate-seed.mjs) (issue
-[#195](https://github.com/TatuHQ/TatuTestAPI/issues/195)), which runs against a seeded
+[#195](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/195)), which runs against a seeded
 deployment rather than inside the generator, so the seed never validates its own work. A feature the
 seeded dataset must expose also belongs in that script: without an assertion the new row passes over
 a deployment that no longer has the feature.

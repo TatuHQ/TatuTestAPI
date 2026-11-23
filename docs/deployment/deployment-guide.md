@@ -1,7 +1,7 @@
 # Deployment Guide
 
-Issue: [#105](https://github.com/TatuHQ/TatuTestAPI/issues/105), split from
-[#15](https://github.com/TatuHQ/TatuTestAPI/issues/15). This is the operator-facing
+Issue: [#105](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/105), split from
+[#15](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/15). This is the operator-facing
 companion to the release engineering rules in [`AGENTS.md`](../../AGENTS.md) and to the
 step-by-step promotion and rollback procedure in
 [`docs/deployment/canary-validation-and-rollback.md`](canary-validation-and-rollback.md).
@@ -15,7 +15,7 @@ the TatuTestGUI repository:
 
 | Service | Image | Dockerfile | Host port |
 | --- | --- | --- | --- |
-| API | `ghcr.io/tatuhq/tatutestapi` (released); `tatu-test-api:local` (Compose build) | [`Dockerfile`](../../Dockerfile) | `3100` → container `3000` |
+| API | `192.168.2.252:3000/tatuhq/tatutestapi` (released); `tatu-test-api:local` (Compose build) | [`Dockerfile`](../../Dockerfile) | `3100` → container `3000` |
 | GUI | `tatu-test-gui:local` | `../TatuTestGUI/Dockerfile` | `8080` → container `8080` |
 
 The two `…:local` names are **local build outputs, not release tags**: `docker compose up --build`
@@ -30,7 +30,7 @@ the same HTTP contract and never accesses the data directory directly
 
 Released images come from the release workflow
 ([`.github/workflows/release.yml`](../../.github/workflows/release.yml)), which pushes to
-`ghcr.io/${{ github.repository }}` — that is, `ghcr.io/tatuhq/tatutestapi` — on every
+`ghcr.io/${{ github.repository }}` — that is, `192.168.2.252:3000/tatuhq/tatutestapi` — on every
 push to `main` and every `v*.*.*` tag, with two immutable tags:
 
 - `vMAJOR.MINOR.PATCH` for a SemVer release (`type=ref,event=tag`);
@@ -96,7 +96,7 @@ same `TATU_DATA_DIR` see the same data.
 
 ### Storage layout v3 and legacy volumes
 
-Since layout v3 ([#215](https://github.com/TatuHQ/TatuTestAPI/issues/215)) a test run, a
+Since layout v3 ([#215](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/215)) a test run, a
 milestone and a configuration each live inside the project that governs them, as a flat `<id>.json`
 under `projects/<project>/test_runs/`, `projects/<project>/milestones/` and
 `projects/<project>/configurations/`. A volume written by an earlier build keeps those three
@@ -391,7 +391,7 @@ section records the tag and compatibility rules that procedure depends on.
 Record the tag that is serving before any change:
 
 ```sh
-IMAGE="ghcr.io/tatuhq/tatutestapi"
+IMAGE="192.168.2.252:3000/tatuhq/tatutestapi"
 PREVIOUS="$IMAGE:build-4700"    # the tag currently deployed, or a vMAJOR.MINOR.PATCH release
 CANDIDATE="$IMAGE:build-4711"   # the tag under test
 ```

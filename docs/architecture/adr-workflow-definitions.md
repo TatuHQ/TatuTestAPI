@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-10-01
-- **Issue:** [#463](https://github.com/TatuHQ/TatuTestAPI/issues/463) (gating TatuTestGUI[#101](https://github.com/TatuHQ/TatuTestGUI/issues/101))
+- **Issue:** [#463](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/463) (gating TatuTestGUI[#101](http://192.168.2.252:3000/tatuhq/TatuTestGUI/issues/101))
 - **Deciders:** repository owner (ECiurleo)
 - **Supersedes:** nothing
 
@@ -32,7 +32,7 @@ it.
   resources live under `projects/<p>/<collection>/<id>.json` — the placement milestones,
   configurations and (project-held) cases already use.
 - **Reads are global, writes may be parent-scoped** — the addressing convention that
-  [#462](https://github.com/TatuHQ/TatuTestAPI/issues/462) just completed for cases.
+  [#462](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/462) just completed for cases.
 - **Runs are immutable snapshots** — a run must never reach back into a workflow after materialising.
 
 ## Decision
@@ -185,5 +185,5 @@ ticket.
   the `sourceWorkflowId` field follows
 - [`../testing/seed-dataset-spec.md`](../testing/seed-dataset-spec.md) — single-home identifiers and
   the row the build ticket adds
-- [#462](https://github.com/TatuHQ/TatuTestAPI/issues/462) — the parent-scoped doors
+- [#462](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/462) — the parent-scoped doors
   convention this surface continues

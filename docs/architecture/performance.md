@@ -2,7 +2,7 @@
 
 This document records the Criterion benchmark baseline for the TatuTest
 API domain layer. The harness lives in `benches/crud.rs` and is introduced
-by [#97](https://github.com/TatuHQ/TatuTestAPI/issues/97); it
+by [#97](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/97); it
 is the single source of truth for the measurements below, and the
 comparisons that future storage or domain work is judged against.
 

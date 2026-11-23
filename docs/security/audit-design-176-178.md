@@ -1,6 +1,6 @@
 # Audit design and decomposition — S1 (#176), S2 (#177), S3 (#178)
 
-Epic: [#166](https://github.com/TatuHQ/TatuTestAPI/issues/166) — Carry out security audit.
+Epic: [#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166) — Carry out security audit.
 The normative method is [`audit-scope.md`](audit-scope.md); the boundaries, abuse cases, and invariants
 quoted below are from [`threat-model.md`](threat-model.md); the scan claims reviewed by #178 are from
 [`scanning-policy.md`](scanning-policy.md). The report precedent this design copies is
@@ -1609,18 +1609,18 @@ change; the audit PRs contain documentation only.
 
 **Related tickets.**
 
-- **[#179](https://github.com/TatuHQ/TatuTestAPI/issues/179) — S4 dependencies and supply
+- **[#179](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/179) — S4 dependencies and supply
   chain: CLOSED.** Its report, `docs/security/audit-s4-dependencies-and-supply-chain.md`, is the accepted
   report-PR precedent this design copies, and its five findings are the supply-chain floor for #178's CI
   review. Its report's counts (46 paths / 67 operations at revision `61b02b92…`) are **stale** — the
   contract at this design's revision has 49 paths / 71 operations, and every audit re-derives its own
   numbers from `openapi.json` at its own revision rather than copying S4's.
-- **[#180](https://github.com/TatuHQ/TatuTestAPI/issues/180) — triage of the audit's findings:
+- **[#180](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/180) — triage of the audit's findings:
   BLOCKED.** It is labelled `model:mid` and cannot start until the S1, S2, and S3 reports exist. It consumes
   all three reports, assigning each finding an owner and a decision (fix, accept, or defer), and it needs
   the same two-arm seeded target plus whatever fixture a specific finding's reproduction requires — each
   finding must carry its reproduction with it, which is why §4's evidence discipline is not optional.
-- **[#166](https://github.com/TatuHQ/TatuTestAPI/issues/166) — the epic — closes only when all
+- **[#166](http://192.168.2.252:3000/tatuhq/TatuTestAPI/issues/166) — the epic — closes only when all
   of #176, #177, #178, and #180 are closed.** Its own definition of done adds two things no single S1/S2/S3
   report satisfies: a consolidated summary under `docs/security/`, linked from the README documentation
   table, and an update to `threat-model.md` if the trust model changed. If an audit finds a boundary that

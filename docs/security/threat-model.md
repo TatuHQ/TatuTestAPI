@@ -2,7 +2,7 @@
 
 ## Scope
 
-This threat model covers the Rust HTTP service, its JSON filesystem repository, attachment handling, and the [TatuTestGUI](https://github.com/TatuHQ/TatuTestGUI) client.
+This threat model covers the Rust HTTP service, its JSON filesystem repository, attachment handling, and the [TatuTestGUI](http://192.168.2.252:3000/tatuhq/TatuTestGUI) client.
 
 The service now exposes CRUD and attachment endpoints, so the controls below are live requirements rather than design intent. Controls that remain unimplemented are called out explicitly in the Open decisions section.
 

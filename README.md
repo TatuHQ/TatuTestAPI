@@ -1,15 +1,10 @@
 # TatuTest API
 
-[![Workflows](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/lint.yml/badge.svg?branch=main&event=push&job=workflows)](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/lint.yml)
 
 
-[![Docs](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/docs.yml/badge.svg?branch=main&event=push&job=validate)](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/docs.yml)
 
-[![Rustdoc](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/build-test.yml/badge.svg?branch=main&event=push&job=rustdoc)](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/build-test.yml)
 
-[![Audit](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/security.yml/badge.svg?branch=main&event=push&job=audit)](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/security.yml)
 
-[![Release](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/TatuHQ/TatuTestAPI/actions/workflows/release.yml)
 
 The TatuTest API is the file-based test case management service for TatuTest: a Rust service
 built on Axum that stores projects, suites, cases, runs, milestones, and configurations as JSON
@@ -30,7 +25,7 @@ the `tatu-test` binary, the `tatu-test-api:local` / `tatu-test-gui:local` Compos
 sibling `../TatuTestGUI` checkout. The stored documents and the HTTP contract are unchanged, so an
 existing data directory needs no conversion. Point `TATU_DATA_DIR` at it, update every variable to
 `TATU_*` (including the required `TATU_JWT_SECRET` and `TATU_BOOTSTRAP_PASSWORD`), and rebuild or
-pull `ghcr.io/tatuhq/tatutestapi`. The seed and demo scripts use the same prefix
+pull `192.168.2.252:3000/tatuhq/tatutestapi`. The seed and demo scripts use the same prefix
 (`TATU_SEED_VIEWER_PASSWORD`, `TATU_SEED_AUTH_CMD`, and so on).
 
 ## Prerequisites
