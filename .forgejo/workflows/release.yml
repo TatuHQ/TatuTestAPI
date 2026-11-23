@@ -22,6 +22,8 @@ jobs:
   release:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 60
+    container:
+      image: 192.168.2.252:3000/tatuhq/ci-base:latest
     steps:
       - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -38,8 +40,7 @@ jobs:
       - name: Scan the image before pushing it
         run: |
           set -eu
-          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-            aquasec/trivy:0.67.2 image --image-src docker \
+          trivy image --image-src docker \
             --format table --exit-code 1 --ignore-unfixed \
             --severity CRITICAL,HIGH "$IMAGE:${GITHUB_REF_NAME}"
 
@@ -54,7 +55,8 @@ jobs:
 
       - name: Generate the release SBOM
         run: |
-          docker run --rm -v "$PWD:/src" -w /src \
+          docker rm -f "sbom-${GITHUB_RUN_ID}" 2>/dev/null || true
+          docker run --rm --name "sbom-${GITHUB_RUN_ID}" -v "$PWD:/src" -w /src \
             -v tatutestapi-cargo-registry:/usr/local/cargo/registry \
             192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm \
             bash -c 'cargo install cargo-cyclonedx --locked && cargo cyclonedx --format json --override-filename sbom'

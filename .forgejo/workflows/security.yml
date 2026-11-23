@@ -68,35 +68,14 @@ jobs:
 
   secret-scan:
     runs-on: [self-hosted, Linux, X64]
+    container:
+      image: 192.168.2.252:3000/tatuhq/ci-base:latest
     steps:
-      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: http://192.168.2.252:3000/tatuhq/actions-checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           fetch-depth: 0
-      # Forgejo keeps the workspace in a Docker volume, so a sibling container
-      # needs the volume's host path rather than $PWD.
-      - name: Resolve the workspace's host path
-        run: |
-          ws="$(docker inspect "$(cat /etc/hostname)" --format "{{range .Mounts}}{{if eq .Destination \"$PWD\"}}{{.Source}}{{end}}{{end}}")"
-          test -n "$ws"
-          echo "WORKSPACE_HOST=$ws" >> "$GITHUB_ENV"
       - name: Scan repository history for secrets
-        # Scans the real git history, which is what scanning-policy.md claims:
-        # with --no-git gitleaks walked only the checked-out files, so a secret
-        # that any later commit deleted was invisible (issue #334). The rules
-        # are the pinned image's default set plus the committed `.gitleaks.toml`
-        # allow-list — four exact strings, each a human-reviewed synthetic
-        # fixture (unit-test constants in src/config/mod.rs, the fake PEM in a
-        # policy recipe, one audit-report sentinel); no other value is allowed,
-        # in any blob of any commit. The config is committed at the repository
-        # v8.30 replaced the old `detect` subcommand with `git`/`dir`; the
-        # positional path is required, and the committed `.gitleaks.toml` loads
-        # automatically from the scan source. Running the obsolete `detect`
-        # against a new image would scan the container's empty workdir and
-        # exit 0 — the silent-green this pin discipline exists to avoid, so
-        # the CLI contract change is verified with a seeded-history control
-        # on every bump (see the #400 review trail). Full history
-        # (fetch-depth: 0) is what the scan reads.
-        run: docker run --rm -v "$WORKSPACE_HOST:/repo:ro" zricethezav/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f git /repo --redact
+        run: gitleaks git . --redact --no-banner
 
   sbom:
     runs-on: [self-hosted, Linux, X64]
