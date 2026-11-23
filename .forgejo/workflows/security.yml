@@ -34,7 +34,7 @@ jobs:
   audit:
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs so
       # `cargo install cargo-audit` does not have to fetch them again; see the
       # note in the build-and-test job in ci.yml and issue #123.
@@ -69,7 +69,7 @@ jobs:
   secret-scan:
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/ci-base:latest
+      image: forge.ciurleo.com/tatuhq/ci-base:latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -80,7 +80,7 @@ jobs:
   sbom:
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       # Shares the cached crates.io downloads with the other container jobs so
       # `cargo install cargo-cyclonedx` and the dependency resolution behind
       # `cargo cyclonedx` do not have to fetch them again; see the note in the
@@ -164,7 +164,7 @@ jobs:
     runs-on: [self-hosted, Linux, X64]
     timeout-minutes: 45
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
@@ -209,7 +209,7 @@ jobs:
     name: Policy-check dependencies
     runs-on: [self-hosted, Linux, X64]
     container:
-      image: 192.168.2.252:3000/tatuhq/rust-ci:1.98.0-bookworm
+      image: forge.ciurleo.com/tatuhq/rust-ci:1.98.0-bookworm
       options: --dns 8.8.8.8 --dns 1.1.1.1
       volumes:
         - tatutestapi-cargo-registry:/usr/local/cargo/registry
