@@ -2,7 +2,7 @@
 #
 # Same contract: a v*.*.* tag publishes the image under the tag name and under
 # build-<run number>, the published digest is vulnerability-gated, and the SBOM
-# is attached to the run. The mechanism differs where Forgejo has no
+# is attached to the release as an asset. The mechanism differs where Forgejo has no
 # equivalent: plain docker build/push instead of buildx/metadata actions, the
 # `ci` bot token instead of `permissions: packages: write` (which Forgejo
 # ignores), and trivy run directly from the aquasec image against the local
@@ -25,7 +25,17 @@ jobs:
     container:
       image: forge.ciurleo.com/tatuhq/ci-base:latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
 
       - name: Build the release image
         run: |
@@ -80,10 +90,37 @@ jobs:
           print(f"release SBOM: CycloneDX {document.get('specVersion')} with {len(components)} components")
           PY
 
-      - name: Publish the SBOM with the release
-        continue-on-error: true
-        uses: actions/upload-artifact@v3 # v7.0.1
-        with:
-          name: sbom-build-${{ github.run_number }}
-          path: sbom.json
-          retention-days: 90
+      # No artifact store: the SBOM is attached to the release for this tag,
+      # creating the release if the tag does not have one yet, so the file is
+      # versioned with what it describes and stays downloadable.
+      - name: Attach the SBOM to the release
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -eu
+          api="${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}"
+          auth=(-H "Authorization: token ${TOKEN}")
+          code="$(curl -sS -o /tmp/release.json -w '%{http_code}' "${auth[@]}" "$api/releases/tags/${TAG}")"
+          if [ "$code" = "404" ]; then
+            jq -n --arg tag "$TAG" --arg sha "$GITHUB_SHA" \
+              '{tag_name:$tag, target_commitish:$sha, name:$tag, draft:false, prerelease:false}' \
+              > /tmp/release-new.json
+            code="$(curl -sS -o /tmp/release.json -w '%{http_code}' "${auth[@]}" \
+              -H 'Content-Type: application/json' -X POST --data-binary @/tmp/release-new.json "$api/releases")"
+            [ "$code" = "201" ] || { echo "::error::could not create the release for ${TAG}: ${code} $(cat /tmp/release.json)"; exit 1; }
+          elif [ "$code" != "200" ]; then
+            echo "::error::could not read the release for ${TAG}: ${code} $(cat /tmp/release.json)"
+            exit 1
+          fi
+          release_id="$(jq -r '.id' /tmp/release.json)"
+          # Re-runnable: drop a previous SBOM with the same name first.
+          curl -sS "${auth[@]}" "$api/releases/${release_id}/assets" \
+            | jq -r '.[] | select(.name == "sbom.json") | .id' \
+            | while read -r asset_id; do
+                [ -n "$asset_id" ] && curl -sS -o /dev/null -X DELETE "${auth[@]}" "$api/releases/${release_id}/assets/${asset_id}"
+              done
+          code="$(curl -sS -o /tmp/asset.json -w '%{http_code}' "${auth[@]}" \
+            -F "attachment=@sbom.json" "$api/releases/${release_id}/assets?name=sbom.json")"
+          [ "$code" = "201" ] || { echo "::error::SBOM upload failed: ${code} $(cat /tmp/asset.json)"; exit 1; }
+          echo "SBOM attached to ${TAG} (release ${release_id})"

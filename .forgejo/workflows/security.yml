@@ -57,7 +57,17 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install cargo-audit
         # Skipped once the tools volume holds the binary (first run pays it).
         run: |
@@ -71,9 +81,17 @@ jobs:
     container:
       image: forge.ciurleo.com/tatuhq/ci-base:latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Scan repository history for secrets
         run: gitleaks git . --redact --no-banner
 
@@ -104,7 +122,17 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install cargo-cyclonedx
         run: |
           echo /cargo/bin >> "$GITHUB_PATH"
@@ -138,13 +166,8 @@ jobs:
 
           print(f"sbom.json: CycloneDX {document.get('specVersion')} with {len(components)} components")
           PY
-      - name: Upload SBOM artifact
-        continue-on-error: true
-        uses: actions/upload-artifact@v3 # v7.0.1
-        with:
-          name: sbom
-          path: sbom.json
-          retention-days: 90
+      # The SBOM is validated above. Scheduled/push runs have no release to
+      # attach it to, so it is not stored; release-time SBOMs are release assets.
 
   # cargo-deny machine-checks the dependency policy asserted in
   # docs/security/scanning-policy.md (#359): advisories from the RustSec database,
@@ -176,7 +199,17 @@ jobs:
     env:
       CARGO_HOME: /cargo
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install the pinned nightly and cargo-fuzz
         env:
           RUSTUP_TOOLCHAIN: nightly-2026-09-26
@@ -193,17 +226,8 @@ jobs:
         env:
           RUSTUP_TOOLCHAIN: nightly-2026-09-26
         run: cargo fuzz run sanitise_identifiers -- -max_total_time=120
-      - name: Archive corpus and any crash artifacts
-        if: always()
-        run: tar -czf fuzz-state.tar.gz fuzz/corpora fuzz/artifacts 2>/dev/null || true
-      - name: Upload
-        if: always()
-        continue-on-error: true
-        uses: actions/upload-artifact@v3 # v7.0.1
-        with:
-          name: fuzz-state-${{ github.run_number }}
-          path: fuzz-state.tar.gz
-          if-no-files-found: ignore
+      # No artifact store: cargo-fuzz prints the crashing input, which is what
+      # the log shows; the corpus archive had no consumer.
 
   deny:
     name: Policy-check dependencies
@@ -225,7 +249,17 @@ jobs:
       RUSTUP_TOOLCHAIN: "1.98.0"
       CARGO_HOME: /cargo
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install cargo-deny
         run: |
           echo /cargo/bin >> "$GITHUB_PATH"
