@@ -44,7 +44,17 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -78,7 +88,17 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -112,7 +132,17 @@ jobs:
         - tatutestapi-cargo-git:/usr/local/cargo/git
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Sync Rust toolchain
         run: |
           for attempt in 1 2 3 4 5; do
@@ -143,7 +173,17 @@ jobs:
     env:
       RUSTUP_TOOLCHAIN: "1.98.0"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install cargo-machete
         run: cargo install cargo-machete --locked
       - name: Check for unused dependencies
@@ -172,7 +212,17 @@ jobs:
         # caches, so the download is paid once per fleet.
         - tatutestapi-rustup:/usr/local/rustup
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Install the pinned nightly
         # Date-pinned, not a floating `nightly`: the compile gate, the
         # scheduled exploration, and any local rerun must compile against
@@ -204,7 +254,17 @@ jobs:
       TATU_BOOTSTRAP_USERNAME: "smoke"
       TATU_BOOTSTRAP_PASSWORD: "container-smoke-bootstrap-password"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Build the runtime image under test
         run: docker build --file Dockerfile --build-arg "CACHE_BUSTER=${GITHUB_SHA}" --tag "tatu-smoke:${GITHUB_SHA}" .
       # The job runs in a container here: its localhost is not the Docker
@@ -294,7 +354,17 @@ jobs:
       REGISTRY: forge.ciurleo.com
       IMAGE: forge.ciurleo.com/tatuhq/tatutestapi
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -eu
+          git init -q .
+          git remote add origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          auth="$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)"
+          git -c "http.extraheader=AUTHORIZATION: basic $auth" \
+              fetch -q --no-tags --depth=1 origin "+$GITHUB_SHA:refs/remotes/origin/job"
+          git checkout -q refs/remotes/origin/job
       - name: Build image
         run: |
           set -eu
