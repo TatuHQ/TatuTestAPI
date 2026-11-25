@@ -2,7 +2,7 @@
 
 # Tag `rust:1.98.0-slim-trixie` resolved to its manifest-list digest, matching the
 # runtime stage below, so the audited image is the image this revision builds.
-FROM rust:1.100.0-slim-trixie@sha256:6f14b2b4b278ec0d50aa1d69541c304ce0f95e0f6268487aa9924af1c2e9aebe AS builder
+FROM rust:1.100.0-slim-trixie@sha256:3b199fd6db7d709274df56565b8f4003f9e30d7bfcff9d53148c86053b7855e2 AS builder
 
 ARG BUILD_NUMBER=local
 # build.rs forwards this into the binary via `cargo:rustc-env`, which is the
@@ -25,7 +25,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
 
 # The base image is pulled by digest rather than by tag so the cache key is the
 # published image instead of whatever happens to be cached locally.
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 ARG BUILD_NUMBER=local
 
