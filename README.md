@@ -123,6 +123,13 @@ audited, and a refresh token is exchanged once. The role model, the session cont
 
 The full route table is the [generated operations reference](docs/generated/operations-reference.md).
 
+### Run a saved workflow
+
+Use `POST /projects/{id}/workflows/{workflow_id}/run` with a run name.
+The API expands suites in workflow order and records each case ID once at
+its first occurrence. The run retains the source workflow ID, case revisions
+and instructions even if the original cases change later.
+
 ## Check locally before a PR
 
 ```sh

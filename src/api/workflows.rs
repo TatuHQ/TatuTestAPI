@@ -85,19 +85,49 @@ async fn run_from_workflow<R: Repository + 'static>(
             .and_then(Value::as_array)
             .ok_or_else(|| DomainError::invalid_request("Workflow has no steps"))?;
 
+        // Resolve every step against one hydrated project read. A run must
+        // remain executable even after a source case is edited or moved.
+        let project = service.get(Resource::Projects, &id)?;
+        let suites = children(&project, "testSuites");
         let mut test_cases = Vec::new();
         let mut test_suites = Vec::new();
-        let mut seen_cases = std::collections::HashSet::new();
+        let mut versions = serde_json::Map::new();
+        let mut include = |case: &Value| -> Result<(), DomainError> {
+            let key = case["testCaseId"]
+                .as_str()
+                .ok_or_else(|| DomainError::invalid_request("Missing case identifier"))?;
+            if !versions.contains_key(key) {
+                versions.insert(key.to_owned(), json!(case["version"].as_u64().unwrap_or(1)));
+                test_cases.push(case.clone());
+            }
+            Ok(())
+        };
 
         for step in steps {
-            if let Some(obj) = step.as_object() {
-                if let Some(case_id) = obj.get("testCaseId").and_then(Value::as_str) {
-                    // First-position dedup.
-                    if seen_cases.insert(case_id.to_string()) {
-                        test_cases.push(json!({"testCaseId": case_id}));
+            if let Some(key) = step["testCaseId"].as_str() {
+                let case = children(&project, "testCases")
+                    .iter()
+                    .chain(suites.iter().flat_map(|suite| children(suite, "testCases")))
+                    .find(|case| case["testCaseId"] == key)
+                    .ok_or_else(|| {
+                        DomainError::invalid_request("Workflow case is no longer in this project")
+                    })?;
+                include(case)?;
+            } else if let Some(key) = step["suiteId"].as_str() {
+                let suite = suites
+                    .iter()
+                    .find(|suite| suite["suiteId"] == key)
+                    .ok_or_else(|| {
+                        DomainError::invalid_request("Workflow suite is no longer in this project")
+                    })?;
+                if !test_suites
+                    .iter()
+                    .any(|item: &Value| item["suiteId"] == key)
+                {
+                    test_suites.push(suite.clone());
+                    for case in children(suite, "testCases") {
+                        include(case)?;
                     }
-                } else if let Some(suite_id) = obj.get("suiteId").and_then(Value::as_str) {
-                    test_suites.push(json!({"suiteId": suite_id}));
                 }
             }
         }
@@ -110,6 +140,7 @@ async fn run_from_workflow<R: Repository + 'static>(
             "name": run_name,
             "testCases": test_cases,
             "testSuites": test_suites,
+            "caseVersions": versions,
             "sourceWorkflowId": workflow_id
         });
 
@@ -118,7 +149,6 @@ async fn run_from_workflow<R: Repository + 'static>(
         if let Some(projects) = body.get("projects") {
             run_body["projects"] = projects.clone();
         } else {
-            let project = service.document(Resource::Projects, &id)?;
             let project_name = project.get("name").and_then(Value::as_str).unwrap_or(&id);
             run_body["projects"] = json!([{
                 "projectId": id,
@@ -243,4 +273,8 @@ pub(crate) fn routes<R: Repository + 'static>() -> Router<AppState<R>> {
             "/projects/{id}/workflows/{workflow_id}/run",
             post(run_from_workflow::<R>),
         )
+}
+
+fn children<'a>(document: &'a Value, field: &str) -> &'a [Value] {
+    document[field].as_array().map_or(&[], Vec::as_slice)
 }
