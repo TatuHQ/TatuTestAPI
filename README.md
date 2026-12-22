@@ -111,6 +111,15 @@ audited, and a refresh token is exchanged once. The role model, the session cont
 [storage and API reference](docs/reference/storage-and-api.md); the decision record is
 [authentication-decision](docs/security/authentication-decision.md).
 
+### Create a case with an automatic ID
+
+POST `{"allocateId":true,"title":"Log in","expectedResult":"Dashboard appears"}`
+to `/projects/{id}/test_cases` or `/test_suites/{id}/test_cases`. Use the response
+`id` for subsequent requests. IDs are `TC-` followed by 16 uppercase hexadecimal
+digits. The server checks availability and writes under the storage lock in
+the selected parent, retrying collisions up to eight attempts. To supply your
+own ID, send `testCaseId` instead. Both options together return 400.
+
 ## Endpoints that always help
 
 | URL | What it is |

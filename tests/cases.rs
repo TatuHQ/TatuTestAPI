@@ -8,6 +8,26 @@ use common::{
 use serde_json::json;
 
 #[tokio::test]
+async fn automatic_case_ids_are_returned_by_both_creation_routes() {
+    let (_directory, app) = test_app();
+    let project = create_project(&app, "checkout").await;
+    let suite = create_suite(&app, &project, "smoke").await;
+    for path in [
+        format!("/projects/{project}/test_cases"),
+        format!("/test_suites/{suite}/test_cases"),
+    ] {
+        let body = json!({"allocateId": true, "title": "Login", "expectedResult": "Welcome"});
+        let (status, created) = send_json(&app, json_request("POST", &path, &body)).await;
+        assert_eq!(status, StatusCode::CREATED);
+        let id = created["id"].as_str().expect("allocated identifier");
+        assert!(id.starts_with("TC-"));
+        let (status, owned) = send_json(&app, get(&path)).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(owned, json!([id]));
+    }
+}
+
+#[tokio::test]
 async fn test_cases_support_the_full_crud_lifecycle() {
     let (_directory, app) = test_app();
     let project = create_project(&app, "checkout").await;

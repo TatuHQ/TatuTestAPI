@@ -103,7 +103,11 @@ Tests prove the boundary on both create routes (`milestone_reference_arrays_are_
 To record per-case execution outcomes within test runs without breaking existing run files:
 - `TestRun` JSON is extended with an optional `results` array of `TestCaseResult` objects.
 - Each `TestCaseResult` includes:
-  - `testCaseId`: string (required)
+  - `testCaseId`: string (required in stored documents and explicit creation)
+  - On project and suite composition routes only, a case creation request may
+    omit `testCaseId` and send `allocateId: true` (#503). This additive option
+    belongs to the open composition envelope. The server removes it before
+    validation and persistence. The closed case schema and response remain unchanged.
   - `status`: string (required: `Passed`, `Failed`, `Blocked`, `Untested`, or `Retest`)
   - `timestamp`: ISO-8601 string (required)
   - `notes`: string (optional)

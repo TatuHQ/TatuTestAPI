@@ -17,12 +17,56 @@ impl<R: Repository + 'static> TestService<R> {
         target: &Parent,
         body: &Value,
     ) -> Result<Composed, DomainError> {
-        if creates(resource, body)? {
+        let creation = creates(resource, body)?;
+        if resource == Resource::Cases
+            && let Some(flag) = body.get("allocateId")
+        {
+            let mut case = body.clone();
+            if let Some(fields) = case.as_object_mut() {
+                fields.remove("allocateId");
+            }
+            return match flag.as_bool() {
+                Some(false) => self.compose(resource, target, &case),
+                Some(true) if creation && body.get("testCaseId").is_none() => {
+                    self.allocate_case(target, case, || {
+                        let mut bytes = [0; 8];
+                        getrandom::fill(&mut bytes).map_err(|_| {
+                            DomainError::Internal("Case ID allocation failed".to_owned())
+                        })?;
+                        Ok(format!("TC-{:016X}", u64::from_be_bytes(bytes)))
+                    })
+                }
+                _ => Err(DomainError::invalid_request(
+                    "Use allocateId: true only for a new case without testCaseId",
+                )),
+            };
+        }
+        if creation {
             return self
                 .create_in(resource, target, body)
                 .map(Composed::Created);
         }
         self.place_into(resource, target, body)
+    }
+
+    // The repository checks and creates under one lock. Never preflight an ID
+    // with a separate read, which could race a writer on another replica.
+    fn allocate_case(
+        &self,
+        target: &Parent,
+        mut case: Value,
+        mut candidate: impl FnMut() -> Result<String, DomainError>,
+    ) -> Result<Composed, DomainError> {
+        for _ in 0..8 {
+            case["testCaseId"] = Value::String(candidate()?);
+            match self.create_in(Resource::Cases, target, &case) {
+                Err(DomainError::Conflict(_)) => continue,
+                result => return result.map(Composed::Created),
+            }
+        }
+        Err(DomainError::Conflict(
+            "Could not allocate a case ID".to_owned(),
+        ))
     }
 
     /// The parent a suite's own cases belong to, resolved from a bare suite id.
@@ -616,4 +660,42 @@ fn result_update(
         notes,
         duration_ms,
     })
+}
+
+#[cfg(test)]
+mod allocation_tests {
+    use super::*;
+    use crate::storage::FileRepository;
+    use serde_json::json;
+
+    #[test]
+    fn retries_a_taken_id_without_altering_the_existing_case() {
+        let dir = tempfile::tempdir().expect("directory");
+        let service = TestService::new(FileRepository::new(dir.path()).expect("repository"));
+        let project = service
+            .create(
+                Resource::Projects,
+                &json!({"projectId":"p.json","name":"p"}),
+            )
+            .expect("project");
+        let parent = Parent::Project(project.id);
+        service
+            .compose(
+                Resource::Cases,
+                &parent,
+                &json!({"testCaseId":"A","title":"old","expectedResult":"E"}),
+            )
+            .expect("explicit ID");
+        let mut ids = ["A", "B"].into_iter();
+        let created = service
+            .allocate_case(&parent, json!({"title":"new","expectedResult":"E"}), || {
+                Ok(ids.next().expect("candidate").to_owned())
+            })
+            .expect("allocated");
+        assert_eq!(created.id(), "B");
+        assert_eq!(
+            service.get(Resource::Cases, "A").expect("original")["title"],
+            "old"
+        );
+    }
 }

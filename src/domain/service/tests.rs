@@ -60,6 +60,63 @@ fn case(service: &TestService<FileRepository>, parent: &Parent, id: &str) {
 }
 
 #[test]
+fn allocated_cases_survive_concurrent_writers_and_restart() {
+    let (service, directory) = service();
+    let project = project(&service);
+    let suite = add_suite(&service, &project);
+    let body = json!({"allocateId": true, "title": "Login", "expectedResult": "Welcome"});
+    for invalid in [
+        json!({"allocateId": true, "testCaseId": "A", "title": "T", "expectedResult": "E"}),
+        json!({"allocateId": true, "testCaseId": "A"}),
+        json!({"allocateId": "yes", "title": "T", "expectedResult": "E"}),
+    ] {
+        assert!(
+            service
+                .compose(Resource::Cases, &project, &invalid)
+                .is_err()
+        );
+    }
+    let direct = service
+        .compose(Resource::Cases, &project, &body)
+        .expect("project case");
+    drop(service);
+    let ids = std::thread::scope(|scope| {
+        let writers: Vec<_> = (0..4)
+            .map(|_| {
+                scope.spawn(|| {
+                    let writer = TestService::new(
+                        FileRepository::new(directory.path()).expect("repository"),
+                    );
+                    writer
+                        .compose(Resource::Cases, &suite, &body)
+                        .expect("suite case")
+                        .id()
+                        .to_owned()
+                })
+            })
+            .collect();
+        writers
+            .into_iter()
+            .map(|task| task.join().expect("writer"))
+            .collect::<std::collections::HashSet<_>>()
+    });
+    assert_eq!(ids.len(), 4);
+    let reopened = TestService::new(FileRepository::new(directory.path()).expect("reopen"));
+    for id in ids.iter().map(String::as_str).chain([direct.id()]) {
+        let suffix = id.strip_prefix("TC-").expect("prefix");
+        assert_eq!(suffix.len(), 16);
+        assert!(
+            suffix
+                .bytes()
+                .all(|c| c.is_ascii_hexdigit() && !c.is_ascii_lowercase())
+        );
+        let stored = reopened.get(Resource::Cases, id).expect("persisted");
+        assert_eq!(stored["testCaseId"], id);
+        assert!(stored.get("allocateId").is_none());
+    }
+}
+
+#[test]
 fn documents_round_trip_through_the_service() {
     let (service, _directory) = service();
 
