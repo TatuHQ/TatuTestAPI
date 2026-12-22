@@ -15,7 +15,7 @@ the TatuTestGUI repository:
 
 | Service | Image | Dockerfile | Host port |
 | --- | --- | --- | --- |
-| API | `192.168.2.252:3000/tatuhq/tatutestapi` (released); `tatu-test-api:local` (Compose build) | [`Dockerfile`](../../Dockerfile) | `3100` → container `3000` |
+| API | `forge.ciurleo.com/tatuhq/tatutestapi` (released); `tatu-test-api:local` (Compose build) | [`Dockerfile`](../../Dockerfile) | `3100` → container `3000` |
 | GUI | `tatu-test-gui:local` | `../TatuTestGUI/Dockerfile` | `8080` → container `8080` |
 
 The two `…:local` names are **local build outputs, not release tags**: `docker compose up --build`
@@ -28,22 +28,20 @@ The API is the system of record and the only process that touches storage. The G
 the same HTTP contract and never accesses the data directory directly
 ([`docs/architecture/gui-client-boundary.md`](../architecture/gui-client-boundary.md)).
 
-Released images come from the release workflow
-([`.github/workflows/release.yml`](../../.github/workflows/release.yml)), which pushes to
-`ghcr.io/${{ github.repository }}` — that is, `192.168.2.252:3000/tatuhq/tatutestapi` — on every
-push to `main` and every `v*.*.*` tag, with two immutable tags:
+Forgejo publishes `forge.ciurleo.com/tatuhq/tatutestapi` in two workflows.
 
-- `vMAJOR.MINOR.PATCH` for a SemVer release (`type=ref,event=tag`);
-- `build-<run number>` for every push (`type=raw,value=build-${{ github.run_number }}`).
+- [Build and Test](../../.forgejo/workflows/build-test.yml) publishes `latest`
+  and `sha-<short commit>` on pushes to `main`.
+- [Release](../../.forgejo/workflows/release.yml) publishes `vMAJOR.MINOR.PATCH`
+  and `build-<run number>` on a release tag.
 
 The build number also fills the `BUILD_NUMBER` build argument, which the Dockerfile records as the
 `org.opencontainers.image.version` label. Release tags and build numbers are never reused or
 overwritten (see *Release numbering policy* in [`AGENTS.md`](../../AGENTS.md)); the commit SHA is the
 audit identity. Pull requests build and test but publish no release artifact.
 
-To cut a release: update the Cargo package version in `Cargo.toml`, then tag `vMAJOR.MINOR.PATCH`;
-the tag must be protected, and release tags are immutable and never reused — the release workflow
-publishes under both tag forms described above.
+To cut a release, update the Cargo package version in `Cargo.toml` and create a protected
+`vMAJOR.MINOR.PATCH` tag. The release workflow publishes the SemVer and build-number tags.
 
 ## The JSON volume mount is the only state
 
@@ -391,7 +389,7 @@ section records the tag and compatibility rules that procedure depends on.
 Record the tag that is serving before any change:
 
 ```sh
-IMAGE="192.168.2.252:3000/tatuhq/tatutestapi"
+IMAGE="forge.ciurleo.com/tatuhq/tatutestapi"
 PREVIOUS="$IMAGE:build-4700"    # the tag currently deployed, or a vMAJOR.MINOR.PATCH release
 CANDIDATE="$IMAGE:build-4711"   # the tag under test
 ```
@@ -504,7 +502,7 @@ layout, the refusal and the operator recipe are recorded in
 | [`config.example.json`](config.example.json) | The optional configuration-file template, kept valid against the loader's schema by a unit test. |
 | [`docs/security/configuration-decision.md`](../security/configuration-decision.md) | The configuration and secrets decision: precedence, key management, and the deferred encrypted format. |
 | [`docs/architecture/adr-storage-layout-v3.md`](../architecture/adr-storage-layout-v3.md) | ADR: where runs, milestones and configurations live, the legacy-layout startup refusal, and the v3 rollback consequence. |
-| [`.github/workflows/release.yml`](../../.github/workflows/release.yml) | Publishes the immutable SemVer and `build-<run number>` tags to GHCR. |
+| [`.forgejo/workflows/release.yml`](../../.forgejo/workflows/release.yml) | Publishes the immutable SemVer and `build-<run number>` tags to Forgejo. |
 | [`docs/deployment/canary-validation-and-rollback.md`](canary-validation-and-rollback.md) | Canary promotion, the scratch-CRUD smoke check, and the rollback procedure. |
 | [`docs/contracts/api-compatibility.md`](../contracts/api-compatibility.md) | The file-format and compatibility rules a rollback depends on. |
 | [`scripts/smoke.sh`](../../scripts/smoke.sh) | Scratch-CRUD smoke check used to validate a canary or a restored build. |

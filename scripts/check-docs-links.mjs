@@ -30,7 +30,7 @@
 // nothing, so it is cheap enough to run on every pull request.
 
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
-import { dirname, resolve, relative, join } from "node:path";
+import { basename, dirname, resolve, relative, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,7 +47,7 @@ function docsPages(dir = docsRoot) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) found.push(...docsPages(path));
-    else if (entry.name.endsWith(".md")) found.push(relative(repoRoot, path));
+    else if (entry.name.endsWith(".md")) found.push(relative(repoRoot, path).split(sep).join("/"));
   }
   return found.sort();
 }
@@ -106,7 +106,7 @@ function checkSummary(pages) {
   // SUMMARY.md uses paths relative to docs/ (mdBook's src = ".")
   for (const page of pages) {
     if (page === "docs/SUMMARY.md") continue;
-    const inBook = relative(docsRoot, join(repoRoot, page));
+    const inBook = page.slice("docs/".length);
     const referenced = new RegExp(`\\(${escapeRegExp(inBook)}\\)`).test(summary);
     if (!referenced) violations.push(`docs/SUMMARY.md: does not list ${page}`);
   }
@@ -182,7 +182,7 @@ function checkModulesNamed() {
   ).join("\n");
   for (const entry of listing) {
     if (!entry.endsWith(".rs")) continue;
-    const name = entry.split("/").pop();
+    const name = basename(entry);
     if (["mod.rs", "main.rs", "lib.rs", "tests.rs"].includes(name)) continue;
     if (!haystack.includes(name)) {
       violations.push(`src/${entry}: named in neither README.md nor AGENTS.md (architecture tables must list every module, issue #424)`);

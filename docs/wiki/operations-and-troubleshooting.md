@@ -371,26 +371,24 @@ thing keeping two writers apart.
 
 ### The published container tag I expected is not in the registry
 
-Every push to `main` publishes `build-<GitHub run number>`; a SemVer release additionally publishes
-`vMAJOR.MINOR.PATCH`. Pull requests build and test but publish nothing, so a tag from a PR does not
-exist by design. Ask the registry rather than the UI:
+[Main builds](../../.forgejo/workflows/build-test.yml) publish `latest` and
+`sha-<short commit>`. The [release workflow](../../.forgejo/workflows/release.yml)
+publishes `vMAJOR.MINOR.PATCH` and `build-<run number>` for release tags.
+Pull requests publish no images. Check the registry for the tag you expect.
 
 ```sh
-docker manifest inspect 192.168.2.252:3000/tatuhq/tatutestapi:build-4711 > /dev/null && echo present
+docker manifest inspect forge.ciurleo.com/tatuhq/tatutestapi:build-4711 > /dev/null && echo present
 ```
 
-If the workflow ran but the image is missing, read its log: the publish step logs in to GHCR with
-`secrets.GITHUB_TOKEN` and requires `packages: write`
-([`.github/workflows/release.yml`](../../.github/workflows/release.yml)), so a missing tag means that
-step failed rather than that the tag was withheld. Tags are immutable and are never reused or
-overwritten — if you need a different build, you need a different run, not a re-push.
+If a tag is missing, check the relevant workflow run and its publish step.
+Never overwrite a release tag or reuse its build number.
 
 ### CI fails with a DNS or crates.io error
 
 A registry or `static.crates.io` lookup was refused. This has bitten this project's CI before and is
 almost always transient. Re-run the job; if it recurs, the workflow's cargo registry and git caches
-are the mitigation already in place (the cargo registry volumes in `.github/workflows/build-test.yml` and `.github/workflows/lint.yml` mount them so a cold
-container does not re-download every crate).
+are mounted by [Build and Test](../../.forgejo/workflows/build-test.yml) to
+reduce downloads on subsequent builds.
 
 ### A page in this wiki contradicts the running service
 

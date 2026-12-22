@@ -107,6 +107,10 @@ add their pages to `SUMMARY.md` and the README table.
 
 ## Publication mechanism
 
+> Historical GitHub design. Forgejo has no equivalent docs publishing job.
+> Run [the link checker](../../scripts/check-docs-links.mjs) locally with
+> `node scripts/check-docs-links.mjs` to check the current tree.
+
 One command builds the site; CI builds it and publishes it. The site is a **static artifact** derived
 from `docs/`; nothing is authored in the published surface.
 
@@ -131,7 +135,7 @@ from `docs/`; nothing is authored in the published surface.
   from a checkout, offline.
 
 - **GitHub Wiki mirror (the second destination):** a `wiki` job in
-  [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) runs on a push to `main` only, stages the
+  `.github/workflows/docs.yml` runs on a push to `main` only, stages the
   pages with `node scripts/sync-github-wiki.mjs --out <dir>`, and pushes them to the repository's wiki
   repository. Two details follow from how GitHub models a wiki:
 
@@ -175,7 +179,7 @@ rejection, not a runtime surprise.
 - The **wiki index** is hand-written prose that links only pages that exist; CI keeps it exhaustive (see
   check 3).
 
-**What CI checks** (the `validate` job in [`.github/workflows/docs.yml`](../../.github/workflows/docs.yml)):
+**What CI checks** (the `validate` job in `.github/workflows/docs.yml`):
 
 1. **Build must succeed** — `mdbook build docs` runs on every push and pull request; a broken link or a
    page missing from `SUMMARY.md` fails the job.

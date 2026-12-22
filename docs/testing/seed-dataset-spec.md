@@ -1065,9 +1065,9 @@ and whichever branch each account took ([§4](#4-teardown-scope)).
 The freshness checks ([§1](#stale-matrix-check)) are implemented by
 `scripts/check-matrix.mjs` (#195), and the two halves of the decision above are
 deliberately split by cost. The static half is a dependency-free Node script
-over `openapi.json` and this document; CI runs it as its own job
-(`contract` in [`.github/workflows/lint.yml`](../.github/workflows/lint.yml))
-that reads two files and starts nothing. The seeded half is the generator's
+over `openapi.json` and this document. Run it locally with
+[`node scripts/check-matrix.mjs`](../../scripts/check-matrix.mjs).
+The seeded half is the generator's
 validation step, and it runs on the one-command path `scripts/demo.sh`, which
 brings a stack up, seeds it, runs `scripts/smoke.sh`, then runs the validation
 step (`scripts/validate-seed.mjs`) against the seeded data.
@@ -1085,5 +1085,5 @@ call on the local path where a developer is already running a stack.
 | --- | --- | --- |
 | Generator ([§3](#3-generating-api-calls) steps 0–11) | #193 | merged |
 | Teardown ([§4](#4-teardown-scope)) | #194 | merged |
-| Compose wiring, route-coverage check, one-command path | #195 | see [`scripts/demo.sh`](../scripts/demo.sh) |
+| Compose wiring, route-coverage check, one-command path | #195 | see [`scripts/demo.sh`](../../scripts/demo.sh) |
 | Editor grant and mid-ladder verification ([§1](#1-feature-coverage-matrix) rows 26–28, [§5](#5-known-gap-auth-accounts-and-role-grants)) | #281 | merged |

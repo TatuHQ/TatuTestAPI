@@ -86,7 +86,8 @@ new evidence is not a finding.
 
 The controls CI enforces on every pull request and every push to `main` are **baselines, not
 findings**. The audit's job on these is to test the control, not to rediscover it. The baseline is
-the four jobs in [`.github/workflows/security.yml`](../../.github/workflows/security.yml) described
+the four controls across [Security](../../.forgejo/workflows/security.yml) and
+[Container scan](../../.forgejo/workflows/container-scan.yml) described
 in [scanning-policy.md](scanning-policy.md):
 
 | Baseline control | Job | An audit finding would be |

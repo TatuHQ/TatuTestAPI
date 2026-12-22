@@ -25,7 +25,7 @@ the `tatu-test` binary, the `tatu-test-api:local` / `tatu-test-gui:local` Compos
 sibling `../TatuTestGUI` checkout. The stored documents and the HTTP contract are unchanged, so an
 existing data directory needs no conversion. Point `TATU_DATA_DIR` at it, update every variable to
 `TATU_*` (including the required `TATU_JWT_SECRET` and `TATU_BOOTSTRAP_PASSWORD`), and rebuild or
-pull `192.168.2.252:3000/tatuhq/tatutestapi`. The seed and demo scripts use the same prefix
+pull `forge.ciurleo.com/tatuhq/tatutestapi`. The seed and demo scripts use the same prefix
 (`TATU_SEED_VIEWER_PASSWORD`, `TATU_SEED_AUTH_CMD`, and so on).
 
 ## Prerequisites
